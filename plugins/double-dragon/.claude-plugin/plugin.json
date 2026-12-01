@@ -1,0 +1,11 @@
+{
+  "name": "double-dragon",
+  "description": "Run quick ad hoc work through two dragons: a builder subagent that builds and fixes, and a reviewer model that reviews read-only and rechecks, with this session as orchestrator only. Use when the user types /double-dragon, or tells the session to use Double Dragon, the dragons, or a builder pair (its old name) for a fix, small feature, clean-up or doc change outside any build plan. Not for build-doc slices (/ship, /build), formal sign-off (/signoff), or a one-off outside read (/readers).",
+  "author": {
+    "name": "Tony Coon",
+    "email": "tonycoon@gmail.com"
+  },
+  "homepage": "https://github.com/line7works/tony-skills",
+  "repository": "https://github.com/line7works/tony-skills",
+  "version": "1.0.0"
+}
