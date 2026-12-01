@@ -26,18 +26,30 @@ Defaults. Edit a line here to change a default for good.
 | Builder | Opus 5.5, medium | Agent tool, `model: opus`, `effort: medium`, in the background, in its own git worktree |
 | Reviewer | Gemini Neon, medium | `mcp__antigravity__ask_gemini`, `model: gemini-4-neon-medium`, `mode: plan`, `cwd` the review copy, no `conversation_id`, `skip_permissions` left off |
 
-The user swaps a dragon for one run in plain words ("builder Fable on high",
-"reviewer Codex"). Use the swap for that run, and name both dragons with model and
-effort in your first line, so the user sees what is running.
+Run the defaults without asking which models to use. The user changes a default
+here, or names a swap when summoning ("builder Fable on high", "reviewer Codex"); a
+named swap holds for that run only. Before launching the first builder, post one
+line naming both dragons with model and effort, so the user sees what is running.
 
-Other lanes:
+Other lanes. Each reviewer lane has a read rule that goes into every review and
+recheck prompt in place of `<read rule>`:
 - **Builder:** any model and effort the Agent tool takes (`fable`, `opus`); same call.
+- **Reviewer, Gemini** (the default). Read rule: "Shell commands are denied here. Use
+  file-reading and search tools only, and do not write, create or run anything."
+  Without it, a denied tool call empties the whole reply.
 - **Reviewer, Codex:** `codex exec -s read-only -m gpt-6-astra -c model_reasoning_effort=medium -C <review copy> --skip-git-repo-check --ephemeral -o <reply file> -`
-  with the prompt on stdin, run in the background. The reply is the `-o` file.
+  with the prompt on stdin, run in the background; the reply is the `-o` file. Read
+  rule: "Read only the files in this folder, with read-only commands (ls, cat,
+  sed -n, rg). Write nothing and run nothing else." Codex reads only through shell,
+  so the Gemini rule leaves it blind. Its sandbox blocks writes, not reads, and its
+  own user-level instructions can send it to files elsewhere on the machine; "only
+  the files in this folder" keeps it inside the copy.
 - **Reviewer, Claude:** a fresh Agent subagent of a type with no edit tools (for
   example Explore), with the model and effort named, told the review copy's path.
-  Never the builder, and never handed the builder's reasoning.
-- **Reviewer, another Gemini:** the same tool with another id from `list_models`.
+  Never the builder, and never handed the builder's reasoning. Read rule: "Use Read,
+  Grep and Glob on the files in <path> only; edit, write and run nothing."
+- **Reviewer, another Gemini:** the same tool with another id from `list_models`, and
+  the Gemini read rule.
 
 ## Gates
 
@@ -57,8 +69,9 @@ These hold for the whole run; they are why the user can let the dragons loose.
 ## The run
 
 1. **Plan the fan-out.** Split the work into pairs by file area. Code pairs run in
-   parallel, each builder in its own worktree. A docs pair runs after the code
-   merges, on the merged result, so the docs describe what shipped. Small items that
+   parallel, each builder in its own worktree. When a doc in the repo describes what
+   changed, a docs pair runs after the code merges, on the merged result, so the docs
+   describe what shipped; add no docs the task did not call for. Small items that
    share files go to one builder in one brief. A one-line change is still a full pair;
    it takes minutes.
 2. **Brief each builder** with the template below and launch it in the background.
@@ -70,7 +83,8 @@ These hold for the whole run; they are why the user can let the dragons loose.
    workspace to its provider. If the repo defines a privacy or client-data check, run
    it on every copy, first reviews and rechecks alike, with the same pattern each
    time; print counts, never matches. If the repo has none, say so in the report.
-5. **Ask the reviewer** with the review template, one fresh conversation per ask.
+5. **Ask the reviewer** with the review template and its lane's read rule, one fresh
+   conversation per ask.
 6. **Triage the verdict.** Check every blocker and major against the code before it
    goes back. You may rate a finding up or down; the report shows the reviewer's
    rating beside yours. A downgraded blocker or major still goes to the builder. A
@@ -124,11 +138,10 @@ did not run.
 ```
 You are the reviewer dragon. This folder holds a change: the changed files and
 change.diff. Goal of the change: <one line>.
-Shell commands are denied here. Use file-reading and search tools only, and do not
-write, create or run anything.
-Read the code before any notes. Report each finding as BLOCKER, MAJOR, MINOR or NIT,
-with file, line, and a concrete failing scenario: the input or state, and what goes
-wrong. A MAJOR is something a realistic input in normal use breaks or exposes; an
+<read rule>
+Read the code before any notes, then list the files you read. Report each finding
+as BLOCKER, MAJOR, MINOR or NIT, with file, line, and a concrete failing scenario:
+the input or state, and what goes wrong. A MAJOR is something a realistic input in normal use breaks or exposes; an
 input only a hand-made test produces is a MINOR.
 End with exactly one line: VERDICT: CLEAN, or
 VERDICT: <n> BLOCKER, <n> MAJOR, <n> MINOR, <n> NIT
@@ -137,8 +150,8 @@ VERDICT: <n> BLOCKER, <n> MAJOR, <n> MINOR, <n> NIT
 ### Closed recheck
 
 ```
-Closed recheck. Shell commands are denied here; read only.
-This folder holds only the fix diff and the files it touched.
+Closed recheck. <read rule>
+This folder holds only the fix diff and the files it touched. List the files you read.
 Earlier findings, each with what the fix should do:
 1. <SEVERITY> <file:line> <finding> -> expected: <result>
 For each, answer FIXED or NOT FIXED with file and line. Report a new finding only if
@@ -167,9 +180,12 @@ Waiting on you: <PR, merge, rulings>
   That is pending, never a verdict; wait for the notice that carries the reply. A
   longer `timeout_ms` does not prevent it.
 - **An empty Gemini reply is a failed review,** even when the status says success: a
-  denied tool call empties the whole reply. That is why every ask carries the
-  shell-denied line. Retry once with the line restated; turn on `skip_permissions`
-  only on the user's word.
+  denied tool call empties the whole reply. That is why every Gemini ask carries its
+  read rule. Retry once with the rule restated; turn on `skip_permissions` only on
+  the user's word.
+- **A blind review can look clean.** A reviewer that could read nothing can still end
+  with `VERDICT: 0 BLOCKER, 0 MAJOR`. A review counts only when it lists the files it
+  read; otherwise it failed, so retry once with the read rule restated.
 - **Plan mode is not a write guard;** leaving `skip_permissions` off is.
 - **Count from the verdict line, not the headings.** Reviews restate earlier majors,
   leave empty BLOCKER headings, and tag items "[STILL OPEN]"; a label is not a new
