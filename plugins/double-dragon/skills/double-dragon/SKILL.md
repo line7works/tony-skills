@@ -63,28 +63,36 @@ These hold for the whole run; they are why the user can let the dragons loose.
   fixed, or new from the fix), send one more fix and recheck. If that recheck fails
   too, stop and report. A third lap needs the user's word: a loop that will not settle
   under patching usually needs a design change, and that is the user's call.
-- **You build nothing.** No code, scripts, settings or docs of your own; your writes
-  are your notes and the decisions list. Anything else goes through a pair.
+- **You build nothing.** No code, scripts, settings or docs of your own, and no edit
+  inside a builder's worktree; your writes are your notes and the decisions list.
+  Anything else goes through a pair.
+- **Spending limits.** A spending cap, quota or paid-API ceiling moves only on the
+  user's word. If you changed something a builder must now fix, the fix message says
+  you made the change.
 
 ## The run
 
 1. **Plan the fan-out.** Split the work into pairs by file area. Code pairs run in
    parallel, each builder in its own worktree. When a doc in the repo describes what
    changed, a docs pair runs after the code merges, on the merged result, so the docs
-   describe what shipped; add no docs the task did not call for. Small items that
-   share files go to one builder in one brief. A one-line change is still a full pair;
-   it takes minutes.
+   describe what shipped; add no docs the task did not call for. A build that depends
+   on others launches after they merge, from a brief that names what it builds on.
+   Small items that share files go to one builder in one brief. A one-line change is
+   still a full pair; it takes minutes.
 2. **Brief each builder** with the template below and launch it in the background.
    Each brief names the files the builder owns and the files other builders own.
 3. **Inspect when a builder reports.** Read its diff and run the suites yourself
-   before anything goes to review. Most of the real checking happens here.
+   before anything goes to review, fitted to the work: for images, sound or video,
+   sample the output (frame sheets, spectrograms). Scan the change for keys,
+   credentials and personal detail. Most of the real checking happens here.
 4. **Stage the review copy:** a scratch folder holding only the files the change
    touches plus `change.diff`, never the whole repo, because the reviewer sends its
    workspace to its provider. If the repo defines a privacy or client-data check, run
    it on every copy, first reviews and rechecks alike, with the same pattern each
    time; print counts, never matches. If the repo has none, say so in the report.
 5. **Ask the reviewer** with the review template and its lane's read rule, one fresh
-   conversation per ask.
+   conversation per ask. A final cut with sound or video needs a review that states it
+   heard or viewed it.
 6. **Triage the verdict.** Check every blocker and major against the code before it
    goes back. You may rate a finding up or down; the report shows the reviewer's
    rating beside yours. A downgraded blocker or major still goes to the builder. A
@@ -92,10 +100,13 @@ These hold for the whole run; they are why the user can let the dragons loose.
    the reason.
 7. **Send the fixes to the same builder** by SendMessage, so it fixes with its context
    intact: blockers and majors, and every minor and nit when the user asked for them.
-   Name in the message any small item you are not sending.
+   Name in the message any small item you are not sending. When the user asks for all
+   of them, first list every held item across every build, then mark each one sent or
+   not sent; the report names any not sent.
 8. **Closed recheck.** Stage only the fix diff and the files it touched, run the
-   privacy check, and ask with the recheck template in a fresh conversation. Apply the
-   stop rule.
+   privacy check, and ask with the recheck template in a fresh conversation. Before
+   merging, match every item you sent against the reply: an item the reply does not
+   mention is not fixed. Apply the stop rule.
 9. **Merge and verify.** Merge the pairs' branches onto one branch locally and rerun
    the suites on the result, then run the docs pair if there is one. If the change
    shows in a browser, take fresh-visitor screenshots before review, and after the
@@ -109,7 +120,8 @@ builder's brief, then fix and closed recheck as usual.
 
 **Rulings mid-run.** When a fix depends on a rule only the user can set, ask, hold
 that fix until they answer, and keep the rest moving. Keep a running decisions list of
-every ruling, and relay each new one to the builders it affects.
+every ruling, and relay each new one to the builders it affects. A change goes to the
+builder that owns the work; tell any builder that depends on it.
 
 ## Templates
 
@@ -139,7 +151,8 @@ did not run.
 You are the reviewer dragon. This folder holds a change: the changed files and
 change.diff. Goal of the change: <one line>.
 <read rule>
-Read the code before any notes, then list the files you read. Report each finding
+Read the code before any notes, then list the files you read, and say whether you
+viewed any images or video and heard any audio. Report each finding
 as BLOCKER, MAJOR, MINOR or NIT, with file, line, and a concrete failing scenario:
 the input or state, and what goes wrong. A MAJOR is something a realistic input in normal use breaks or exposes; an
 input only a hand-made test produces is a MINOR.
@@ -151,7 +164,8 @@ VERDICT: <n> BLOCKER, <n> MAJOR, <n> MINOR, <n> NIT
 
 ```
 Closed recheck. <read rule>
-This folder holds only the fix diff and the files it touched. List the files you read.
+This folder holds only the fix diff and the files it touched. List the files you read,
+and say whether you viewed any images or video and heard any audio.
 Earlier findings, each with what the fix should do:
 1. <SEVERITY> <file:line> <finding> -> expected: <result>
 For each, answer FIXED or NOT FIXED with file and line. Report a new finding only if
@@ -192,6 +206,9 @@ Waiting on you: <PR, merge, rulings>
   finding.
 - **A builder that says it is waiting on its own background suite is not finished.**
   Wait for its real report.
+- **A message into a running pass can miss its render or commit.** Hold new
+  instructions until the pass reports, or have it redo the output after the last one
+  lands.
 - **Unquoted globs abort a chained command** in zsh.
 - **Ad hoc checks print counts, never contents.** A recount that printed its
   arguments once leaked client details into the session.
