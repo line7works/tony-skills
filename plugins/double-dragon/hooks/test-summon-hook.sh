@@ -93,7 +93,9 @@ expect_play   "Prompt /double-dragon then newline"  "$(prompt_json '/double-drag
 expect_silent "Prompt mentions mid-sentence"        "$(prompt_json 'please use /double-dragon for this')"
 expect_silent "Prompt /double-dragonfly"            "$(prompt_json '/double-dragonfly')"
 expect_silent "Prompt plain text"                   "$(prompt_json 'double-dragon fix x')"
-expect_silent "Garbage stdin"                       'not json at all {{{'
+expect_play   "Prompt naming PreToolUse"            "$(prompt_json '/double-dragon fix the PreToolUse hook')"
+expect_play   "Skill with cwd naming UserPromptSubmit" '{"session_id":"s","cwd":"/tmp/UserPromptSubmit","hook_event_name":"PreToolUse","tool_name":"Skill","tool_input":{"skill":"double-dragon"}}'
+expect_silent "Garbage stdin"                      'not json at all {{{'
 expect_silent "Empty stdin"                         ''
 
 # Missing afplay: silent, exit 0

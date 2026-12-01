@@ -20,12 +20,16 @@ S='[[:space:]]*'
 DD='double-dragon(:double-dragon)?'
 play=0
 
-case "$IN" in
-  *PreToolUse*)
+# Dispatch on the hook_event_name value, never on the event name appearing
+# anywhere else in the payload (a prompt, cwd or path can contain it).
+EVENT=$(printf '%s' "$IN" | sed -n "s/.*\"hook_event_name\"$S:$S\"\([A-Za-z]*\)\".*/\1/p")
+
+case "$EVENT" in
+  PreToolUse)
     printf '%s' "$IN" | grep -Eq "\"tool_name\"$S:$S\"Skill\"" &&
       printf '%s' "$IN" | grep -Eq "\"skill\"$S:$S\"$DD\"" && play=1
     ;;
-  *UserPromptSubmit*)
+  UserPromptSubmit)
     # Take the text after "prompt": " and require it to open with the command,
     # followed by the end of the string, a space, or an escape such as \n.
     printf '%s' "$IN" | sed -n "s/.*\"prompt\"$S:$S\"//p" |
