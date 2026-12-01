@@ -55,6 +55,12 @@ features in verified slices. Each station is a skill, composed by name:
 - `fb` / `digest` — capture feedback notes verbatim / compile them into a current-state notes board
 - `huh` — re-explain the pending question in plain language, ending with a recommendation
 
+**Quick work:**
+
+- `double-dragon`: two dragons for ad hoc work outside any build plan. A builder
+  subagent builds and fixes, a reviewer model reviews read-only and rechecks, and the
+  session only orchestrates; either dragon swaps per run.
+
 **Project lifecycle:**
 
 - `sun` — `/sunrise` bootstraps a new project across every layer (repo, GitHub,

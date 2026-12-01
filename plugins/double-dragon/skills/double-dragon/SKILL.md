@@ -1,0 +1,181 @@
+---
+name: double-dragon
+description: >-
+  Run quick ad hoc work through two dragons: a builder subagent that builds and fixes,
+  and a reviewer model that reviews read-only and rechecks, with this session as
+  orchestrator only. Use when the user types /double-dragon, or tells the session to
+  use Double Dragon, the dragons, or a builder pair (its old name) for a fix, small
+  feature, clean-up or doc change outside any build plan. Not for build-doc slices
+  (/ship, /build), formal sign-off (/signoff), or a one-off outside read (/readers).
+argument-hint: "<task> [builder <model> <effort>] [reviewer <model> <effort>]"
+---
+
+# Double Dragon
+
+Two dragons take care of quick ad hoc work: one builds, one reviews. You orchestrate
+and build nothing yourself: you write briefs, check the work, stage review copies,
+relay findings, merge, and report. It runs outside any build plan and leaves no
+paperwork beyond its report. The repo's own rules win over anything here.
+
+## The dragons
+
+Defaults. Edit a line here to change a default for good.
+
+| Dragon | Default | Call |
+|---|---|---|
+| Builder | Opus 5.5, medium | Agent tool, `model: opus`, `effort: medium`, in the background, in its own git worktree |
+| Reviewer | Gemini Neon, medium | `mcp__antigravity__ask_gemini`, `model: gemini-4-neon-medium`, `mode: plan`, `cwd` the review copy, no `conversation_id`, `skip_permissions` left off |
+
+The user swaps a dragon for one run in plain words ("builder Fable on high",
+"reviewer Codex"). Use the swap for that run, and name both dragons with model and
+effort in your first line, so the user sees what is running.
+
+Other lanes:
+- **Builder:** any model and effort the Agent tool takes (`fable`, `opus`); same call.
+- **Reviewer, Codex:** `codex exec -s read-only -m gpt-6-astra -c model_reasoning_effort=medium -C <review copy> --skip-git-repo-check --ephemeral -o <reply file> -`
+  with the prompt on stdin, run in the background. The reply is the `-o` file.
+- **Reviewer, Claude:** a fresh Agent subagent of a type with no edit tools (for
+  example Explore), with the model and effort named, told the review copy's path.
+  Never the builder, and never handed the builder's reasoning.
+- **Reviewer, another Gemini:** the same tool with another id from `list_models`.
+
+## Gates
+
+These hold for the whole run; they are why the user can let the dragons loose.
+
+- **The go.** `/double-dragon` with a task is the go. A plan under discussion is not.
+- **Main branch.** No push, PR or merge into the main branch without the user's
+  explicit word for each ("PR", "merge"). Merging builder branches together locally
+  is your job.
+- **Stop rule: one extra fix lap.** If a recheck still shows a blocker or major (not
+  fixed, or new from the fix), send one more fix and recheck. If that recheck fails
+  too, stop and report. A third lap needs the user's word: a loop that will not settle
+  under patching usually needs a design change, and that is the user's call.
+- **You build nothing.** No code, scripts, settings or docs of your own; your writes
+  are your notes and the decisions list. Anything else goes through a pair.
+
+## The run
+
+1. **Plan the fan-out.** Split the work into pairs by file area. Code pairs run in
+   parallel, each builder in its own worktree. A docs pair runs after the code
+   merges, on the merged result, so the docs describe what shipped. Small items that
+   share files go to one builder in one brief. A one-line change is still a full pair;
+   it takes minutes.
+2. **Brief each builder** with the template below and launch it in the background.
+   Each brief names the files the builder owns and the files other builders own.
+3. **Inspect when a builder reports.** Read its diff and run the suites yourself
+   before anything goes to review. Most of the real checking happens here.
+4. **Stage the review copy:** a scratch folder holding only the files the change
+   touches plus `change.diff`, never the whole repo, because the reviewer sends its
+   workspace to its provider. If the repo defines a privacy or client-data check, run
+   it on every copy, first reviews and rechecks alike, with the same pattern each
+   time; print counts, never matches. If the repo has none, say so in the report.
+5. **Ask the reviewer** with the review template, one fresh conversation per ask.
+6. **Triage the verdict.** Check every blocker and major against the code before it
+   goes back. You may rate a finding up or down; the report shows the reviewer's
+   rating beside yours. A downgraded blocker or major still goes to the builder. A
+   finding that does not hold at all is reported as "not sent: does not hold", with
+   the reason.
+7. **Send the fixes to the same builder** by SendMessage, so it fixes with its context
+   intact: blockers and majors, and every minor and nit when the user asked for them.
+   Name in the message any small item you are not sending.
+8. **Closed recheck.** Stage only the fix diff and the files it touched, run the
+   privacy check, and ask with the recheck template in a fresh conversation. Apply the
+   stop rule.
+9. **Merge and verify.** Merge the pairs' branches onto one branch locally and rerun
+   the suites on the result, then run the docs pair if there is one. If the change
+   shows in a browser, take fresh-visitor screenshots before review, and after the
+   final clean verdict check the page in a clean browser at phone width. You take the
+   screenshots, not the builders.
+10. **Report** with the report template, then stop.
+
+**Review-first mode.** When the ask is clean-up or "review this" with nothing new to
+build, the reviewer goes first on the current code. Its findings go verbatim into the
+builder's brief, then fix and closed recheck as usual.
+
+**Rulings mid-run.** When a fix depends on a rule only the user can set, ask, hold
+that fix until they answer, and keep the rest moving. Keep a running decisions list of
+every ruling, and relay each new one to the builders it affects.
+
+## Templates
+
+### Builder brief
+
+```
+You are the builder dragon in a Double Dragon pair. A reviewer model reviews your
+work read-only; its blocker and major findings come back to you by message to fix.
+
+Goal: <one or two sentences, and why>
+Spec: <what done looks like>
+Files you own: <paths>. Touch nothing else. Other builders own: <paths, or none>.
+Worktree: git worktree add <path> -b <branch> <base>; work and commit only there.
+Reuse before writing: <existing helpers or patterns to use>
+Tests: <exact commands>. New tests must fail on the previous commit.
+Live checks: <what may and may not touch real data or services, or none>
+Git: commit on your branch. Never push, merge or open a PR.
+Shell: quote globs.
+Report: branch, commit, each test command with its counts, departures from the spec,
+every decision you made on your own, and what you did not check. Claim nothing you
+did not run.
+```
+
+### Review ask
+
+```
+You are the reviewer dragon. This folder holds a change: the changed files and
+change.diff. Goal of the change: <one line>.
+Shell commands are denied here. Use file-reading and search tools only, and do not
+write, create or run anything.
+Read the code before any notes. Report each finding as BLOCKER, MAJOR, MINOR or NIT,
+with file, line, and a concrete failing scenario: the input or state, and what goes
+wrong. A MAJOR is something a realistic input in normal use breaks or exposes; an
+input only a hand-made test produces is a MINOR.
+End with exactly one line: VERDICT: CLEAN, or
+VERDICT: <n> BLOCKER, <n> MAJOR, <n> MINOR, <n> NIT
+```
+
+### Closed recheck
+
+```
+Closed recheck. Shell commands are denied here; read only.
+This folder holds only the fix diff and the files it touched.
+Earlier findings, each with what the fix should do:
+1. <SEVERITY> <file:line> <finding> -> expected: <result>
+For each, answer FIXED or NOT FIXED with file and line. Report a new finding only if
+the fix itself caused it, with a failing scenario.
+End with exactly one line: VERDICT: CLEAN, or
+VERDICT: <n> NOT FIXED, <n> NEW BLOCKER, <n> NEW MAJOR
+```
+
+### Report
+
+```
+Double Dragon: builder <model, effort> · reviewer <model, effort>
+Items: <item> · <branch> · <commit> · suites <counts>
+Laps: <reviews, fix laps and rechecks, per pair>
+Closed: <each blocker and major, one line each>
+Severity changes: <finding> · reviewer <rating> · mine <rating> · why
+Minors and nits not sent: <list, or none>
+Calls I made on your behalf, check these: <list>
+Not done or not checked: <list>
+Waiting on you: <PR, merge, rulings>
+```
+
+## Gotchas
+
+- **A review past about 120 s returns "moved to the background as task ..." first.**
+  That is pending, never a verdict; wait for the notice that carries the reply. A
+  longer `timeout_ms` does not prevent it.
+- **An empty Gemini reply is a failed review,** even when the status says success: a
+  denied tool call empties the whole reply. That is why every ask carries the
+  shell-denied line. Retry once with the line restated; turn on `skip_permissions`
+  only on the user's word.
+- **Plan mode is not a write guard;** leaving `skip_permissions` off is.
+- **Count from the verdict line, not the headings.** Reviews restate earlier majors,
+  leave empty BLOCKER headings, and tag items "[STILL OPEN]"; a label is not a new
+  finding.
+- **A builder that says it is waiting on its own background suite is not finished.**
+  Wait for its real report.
+- **Unquoted globs abort a chained command** in zsh.
+- **Ad hoc checks print counts, never contents.** A recount that printed its
+  arguments once leaked client details into the session.
