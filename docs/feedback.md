@@ -99,7 +99,7 @@ channel addresses the skill's author, not a file path).
 
 - 2026-08-29 · pour guys build · buildlign · "SKILL NOTE: the run's checklist came from a whole-build verdict doc rather than a slice review block, so I applied the per-slice Status mapping using the verdict's slice tags as the record; the verdict doc got an additive §4 pointing at the ledger block so nobody reads its §1 "REJECTED" as current."
 - 2026-08-29 · pour guys build · precon · "PRECON: admin venue switcher
-Doc: /Users/tonycoon/Developer/Pour-Guys/docs/admin-venue-switcher-scope.md
+Doc: ~/Developer/Pour-Guys/docs/admin-venue-switcher-scope.md
 Counts: decided 26 · assumed 58 · parked 0 · out of scope 7
 Parked: none
 Next: /blueprint when ready.
