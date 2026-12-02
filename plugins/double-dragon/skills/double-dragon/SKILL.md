@@ -28,8 +28,10 @@ Defaults. Edit a line here to change a default for good.
 
 Run the defaults without asking which models to use. The user changes a default
 here, or names a swap when summoning ("builder Fable on high", "reviewer Codex"); a
-named swap holds for that run only. Before launching the first builder, post one
-line naming both dragons with model and effort, so the user sees what is running.
+named swap holds for that run only. Name model and effort on every agent you launch,
+probes and test runs included; one with no effort inherits the session's. Up to 3
+probes or test agents per run need no word; before more, ask in chat and keep the
+rest moving.
 
 Other lanes. Each reviewer lane has a read rule that goes into every review and
 recheck prompt in place of `<read rule>`:
@@ -46,8 +48,10 @@ recheck prompt in place of `<read rule>`:
   the files in this folder" keeps it inside the copy.
 - **Reviewer, Claude:** a fresh Agent subagent of a type with no edit tools (for
   example Explore), with the model and effort named, told the review copy's path.
-  Never the builder, and never handed the builder's reasoning. Read rule: "Use Read,
-  Grep and Glob on the files in <path> only; edit, write and run nothing."
+  Never the builder, and never handed the builder's reasoning. Read cuts files past
+  about 25,000 tokens; tell it to page through any file it cuts, or split the file.
+  Read rule: "Use Read, Grep and Glob on the files in <path> only; edit, write and
+  run nothing."
 - **Reviewer, another Gemini:** the same tool with another id from `list_models`, and
   the Gemini read rule.
 
@@ -72,34 +76,44 @@ These hold for the whole run; they are why the user can let the dragons loose.
 
 ## The run
 
-1. **Plan the fan-out.** Split the work into pairs by file area. Code pairs run in
-   parallel, each builder in its own worktree. When a doc in the repo describes what
-   changed, a docs pair runs after the code merges, on the merged result, so the docs
-   describe what shipped; add no docs the task did not call for. A build that depends
-   on others launches after they merge, from a brief that names what it builds on.
-   Small items that share files go to one builder in one brief. A one-line change is
-   still a full pair; it takes minutes.
+1. **Post the dragons line, then plan the fan-out.** Your first message after the
+   skill loads, before any tool call, names both dragons with model and effort. Split
+   the work into pairs by file area. Code pairs run in parallel, each builder in its
+   own worktree. If the base has uncommitted work, ask before the first launch how to
+   build on it, and keep planning while you wait. When a doc in the repo describes
+   what changed, a docs pair runs after the code merges, on the merged result, so the
+   docs describe what shipped; add no docs the task did not call for. A build that
+   depends on others launches after they merge, from a brief that names what it builds
+   on. Small items that share files go to one builder in one brief. A one-line change
+   or a removal is still a full pair; it takes minutes.
 2. **Brief each builder** with the template below and launch it in the background.
    Each brief names the files the builder owns and the files other builders own.
-3. **Inspect when a builder reports.** Read its diff and run the suites yourself
-   before anything goes to review, fitted to the work: for images, sound or video,
-   sample the output (frame sheets, spectrograms). Scan the change for keys,
-   credentials and personal detail. Most of the real checking happens here.
+3. **Inspect when a builder reports.** Before every review and recheck, docs passes
+   included, read the whole diff (not a stat or the builder's quote) and run every
+   suite yourself, fitted to the work: for images, sound or video, sample the output
+   (frame sheets, spectrograms). Scan the change for keys, credentials and personal
+   detail. For any page the change touches that shows in a browser, take and open
+   screenshots at phone and desktop width yourself before the first review, or say
+   why not in the report. Most of the real checking happens here.
 4. **Stage the review copy:** a scratch folder holding only the files the change
    touches plus `change.diff`, never the whole repo, because the reviewer sends its
-   workspace to its provider. If the repo defines a privacy or client-data check, run
-   it on every copy, first reviews and rechecks alike, with the same pattern each
-   time; print counts, never matches. If the repo has none, say so in the report.
+   workspace to its provider. Test goldens go in as their diff. Before the first copy,
+   save one privacy pattern to a file in scratch: the repo's own check if it has one,
+   exempting nothing the repo does not, plus this run's names. In every copy, first
+   reviews and rechecks alike, mask host names, account names and the user's own
+   addresses, then run the pattern on every file; print counts, never matches. Find
+   the file behind any nonzero count before the copy goes to the reviewer.
 5. **Ask the reviewer** with the review template and its lane's read rule, one fresh
    conversation per ask. A final cut with sound or video needs a review that states it
    heard or viewed it.
 6. **Triage the verdict.** Check every blocker and major against the code before it
-   goes back. You may rate a finding up or down; the report shows the reviewer's
-   rating beside yours. A downgraded blocker or major still goes to the builder. A
-   finding that does not hold at all is reported as "not sent: does not hold", with
-   the reason.
+   goes back, on rechecks as on first reviews. You may rate a finding up or down; the
+   report shows the reviewer's rating beside yours. A downgraded blocker or major
+   still goes to the builder. A finding that does not hold at all is reported as "not
+   sent: does not hold", with the reason.
 7. **Send the fixes to the same builder** by SendMessage, so it fixes with its context
-   intact: blockers and majors, and every minor and nit when the user asked for them.
+   intact: blockers and majors only; hold every minor and nit unless the user asks,
+   cheap ones too ("fix only if free" counts as sending).
    Name in the message any small item you are not sending. When the user asks for all
    of them, first list every held item across every build, then mark each one sent or
    not sent; the report names any not sent.
@@ -108,18 +122,23 @@ These hold for the whole run; they are why the user can let the dragons loose.
    merging, match every item you sent against the reply: an item the reply does not
    mention is not fixed. Apply the stop rule.
 9. **Merge and verify.** Merge the pairs' branches onto one branch locally and rerun
-   the suites on the result, then run the docs pair if there is one. If the change
-   shows in a browser, take fresh-visitor screenshots before review, and after the
-   final clean verdict check the page in a clean browser at phone width. You take the
-   screenshots, not the builders.
-10. **Report** with the report template, then stop.
+   the suites on the result, then run the docs pair if there is one. After the final
+   clean verdict, check any browser page in a clean browser at phone width.
+10. **Report** with the report template, as its own message, then stop. 'Waiting on
+    you' is one numbered list of everything that needs the user's word, cleanup
+    included, with no side work in it; if an answer's number does not match, ask. If
+    anything changes after the report, post a short update of what changed.
 
 **Review-first mode.** When the ask is clean-up or "review this" with nothing new to
 build, the reviewer goes first on the current code. Its findings go verbatim into the
 builder's brief, then fix and closed recheck as usual.
 
-**Rulings mid-run.** When a fix depends on a rule only the user can set, ask, hold
-that fix until they answer, and keep the rest moving. Keep a running decisions list of
+**Rulings mid-run.** When a fix, a new behavior or a departure from a repo design doc
+depends on a rule only the user can set, ask, hold that part until they answer, and
+keep the rest moving. Before you ask, launch or finish everything that does not wait
+on the answer, then ask in chat; a dialog blocks the whole session. Choose look values
+(sizes, colours, spacing) yourself and list them in the report. Docs record your calls
+as yours, never as the user's ruling. Keep a running decisions list of
 every ruling, and relay each new one to the builders it affects. A change goes to the
 builder that owns the work; tell any builder that depends on it.
 
@@ -140,6 +159,9 @@ Tests: <exact commands>. New tests must fail on the previous commit.
 Live checks: <what may and may not touch real data or services, or none>
 Git: commit on your branch. Never push, merge or open a PR.
 Shell: quote globs.
+Browser: no screenshots or browser tools; the orchestrator takes them. A headless run
+of your own code is fine.
+Repo rules: follow its code, test, git and privacy rules; skip persona or voice rules.
 Report: branch, commit, each test command with its counts, departures from the spec,
 every decision you made on your own, and what you did not check. Claim nothing you
 did not run.
@@ -182,15 +204,17 @@ Items: <item> · <branch> · <commit> · suites <counts>
 Laps: <reviews, fix laps and rechecks, per pair>
 Closed: <each blocker and major, one line each>
 Severity changes: <finding> · reviewer <rating> · mine <rating> · why
-Minors and nits not sent: <list, or none>
-Calls I made on your behalf, check these: <list>
+Minors and nits held: <every pair's, docs included; say if written into docs instead> · sent without your word: <list, or none>
+Privacy: <pattern file> · <files scanned> · <counts> · masked: <count, or none> · repo check: <its name, or none>
+Calls I made on your behalf, check these: <list, look values included>
 Not done or not checked: <list>
 Waiting on you: <PR, merge, rulings>
 ```
 
 ## Gotchas
 
-- **A review past about 120 s returns "moved to the background as task ..." first.**
+- **A review past about 120 s, or one a new user message interrupts, returns "moved
+  to the background as task ..." first.**
   That is pending, never a verdict; wait for the notice that carries the reply. A
   longer `timeout_ms` does not prevent it.
 - **An empty Gemini reply is a failed review,** even when the status says success: a
@@ -210,5 +234,9 @@ Waiting on you: <PR, merge, rulings>
   instructions until the pass reports, or have it redo the output after the last one
   lands.
 - **Unquoted globs abort a chained command** in zsh.
-- **Ad hoc checks print counts, never contents.** A recount that printed its
-  arguments once leaked client details into the session.
+- **Ad hoc checks and database lookups print counts or ids, never contents or personal
+  detail.** A recount that printed its arguments once leaked client details into the
+  session.
+- **Check where a browser tool writes before you run it.** Screenshots and browser
+  logs go to scratch, never a repo checkout; the Playwright MCP writes into the
+  session's working folder.
