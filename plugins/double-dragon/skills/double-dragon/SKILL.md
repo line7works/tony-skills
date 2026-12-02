@@ -98,11 +98,11 @@ These hold for the whole run; they are why the user can let the dragons loose.
 4. **Stage the review copy:** a scratch folder holding only the files the change
    touches plus `change.diff`, never the whole repo, because the reviewer sends its
    workspace to its provider. Test goldens go in as their diff. Before the first copy,
-   save one privacy pattern to a file in scratch: the repo's own check or allowlist if
-   it has one, plus this run's names. Run it on every file of every copy, first
-   reviews and rechecks alike; print counts, never matches. Find the file behind any
-   nonzero count before staging. Mask host names, account names and the user's own
-   addresses in the copy, and say so in the report.
+   save one privacy pattern to a file in scratch: the repo's own check if it has one,
+   exempting nothing the repo does not, plus this run's names. In every copy, first
+   reviews and rechecks alike, mask host names, account names and the user's own
+   addresses, then run the pattern on every file; print counts, never matches. Find
+   the file behind any nonzero count before the copy goes to the reviewer.
 5. **Ask the reviewer** with the review template and its lane's read rule, one fresh
    conversation per ask. A final cut with sound or video needs a review that states it
    heard or viewed it.
@@ -205,7 +205,7 @@ Laps: <reviews, fix laps and rechecks, per pair>
 Closed: <each blocker and major, one line each>
 Severity changes: <finding> · reviewer <rating> · mine <rating> · why
 Minors and nits held: <every pair's, docs included; say if written into docs instead> · sent without your word: <list, or none>
-Privacy: <pattern file> · <files scanned> · <counts> · masked: <count, or none>; or: the repo has none
+Privacy: <pattern file> · <files scanned> · <counts> · masked: <count, or none> · repo check: <its name, or none>
 Calls I made on your behalf, check these: <list, look values included>
 Not done or not checked: <list>
 Waiting on you: <PR, merge, rulings>
