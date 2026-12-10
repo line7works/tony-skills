@@ -68,17 +68,20 @@ These hold for the whole run; they are why the user can let the dragons loose.
   too, stop and report. A third lap needs the user's word: a loop that will not settle
   under patching usually needs a design change, and that is the user's call.
 - **You build nothing.** No code, scripts, settings or docs of your own, and no edit
-  inside a builder's worktree; your writes are your notes and the decisions list.
-  Anything else goes through a pair.
+  inside a builder's worktree; your writes are your notes, the decisions list and the
+  git steps the run names (merges, staging for a look, worktree cleanup). Anything
+  else goes through a pair.
 - **Spending limits.** A spending cap, quota or paid-API ceiling moves only on the
   user's word. If you changed something a builder must now fix, the fix message says
   you made the change.
 
 ## The run
 
-1. **Post the dragons line, then plan the fan-out.** Your first message after the
-   skill loads, before any tool call, names both dragons with model and effort. Split
-   the work into pairs by file area. Code pairs run in parallel, each builder in its
+1. **Plan the fan-out, and open the first launch with the dragons line.** The message
+   that launches the first builder opens with the dragons line: the skill version
+   loaded (the version folder in the "Base directory for this skill:" line, which ends
+   `double-dragon/<version>/skills/double-dragon`) and both dragons with model and
+   effort. Split the work into pairs by file area. Code pairs run in parallel, each builder in its
    own worktree. If the base has uncommitted work, ask before the first launch how to
    build on it, and keep planning while you wait. When a doc in the repo describes
    what changed, a docs pair runs after the code merges, on the merged result, so the
@@ -121,8 +124,13 @@ These hold for the whole run; they are why the user can let the dragons loose.
    privacy check, and ask with the recheck template in a fresh conversation. Before
    merging, match every item you sent against the reply: an item the reply does not
    mention is not fixed. Apply the stop rule.
-9. **Merge and verify.** Merge the pairs' branches onto one branch locally and rerun
-   the suites on the result, then run the docs pair if there is one. After the final
+9. **Merge and verify.** Merge the pairs' branches onto one branch locally, landing
+   each builder's own commits by merging or fast-forwarding its branch, never by
+   re-applying its diff as your commit, and rerun the suites on the result before
+   anything lands. To show the change in the user's running dev server first, you may
+   stage it in their checkout if you say so in chat; revert that before the merge.
+   Uncommitted work from before the run stays out of the run's commits unless the
+   user says otherwise. Then run the docs pair if there is one. After the final
    clean verdict, check any browser page in a clean browser at phone width.
 10. **Report** with the report template, as its own message, then stop. 'Waiting on
     you' is one numbered list of everything that needs the user's word, cleanup
@@ -199,7 +207,7 @@ VERDICT: <n> NOT FIXED, <n> NEW BLOCKER, <n> NEW MAJOR
 ### Report
 
 ```
-Double Dragon: builder <model, effort> · reviewer <model, effort>
+Double Dragon <version>: builder <model, effort> · reviewer <model, effort>
 Items: <item> · <branch> · <commit> · suites <counts>
 Laps: <reviews, fix laps and rechecks, per pair>
 Closed: <each blocker and major, one line each>
