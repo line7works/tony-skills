@@ -78,7 +78,7 @@ These hold for the whole run; they are why the user can let the dragons loose.
 ## The run
 
 1. **Plan the fan-out, and open the first launch with the dragons line.** The message
-   that launches the first builder opens with the dragons line: the skill version
+   that launches the first dragon opens with the dragons line: the skill version
    loaded (the version folder in the "Base directory for this skill:" line, which ends
    `double-dragon/<version>/skills/double-dragon`) and both dragons with model and
    effort. Split the work into pairs by file area. Code pairs run in parallel, each
@@ -224,7 +224,7 @@ VERDICT: <n> NOT FIXED, <n> NEW BLOCKER, <n> NEW MAJOR
 ```
 Double Dragon <version>: builder <model, effort> · reviewer <model, effort>
 Items: <item> · <branch> · <commit> · suites <counts>
-Look: <URL or file to open, or none>
+Look: <URL or file to open>
 Laps: <reviews, fix laps and rechecks, per pair>
 Closed: <each blocker and major, one line each>
 Severity changes: <finding> · reviewer <rating> · mine <rating> · why
