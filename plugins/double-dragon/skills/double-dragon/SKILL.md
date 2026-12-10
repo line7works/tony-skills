@@ -68,18 +68,21 @@ These hold for the whole run; they are why the user can let the dragons loose.
   too, stop and report. A third lap needs the user's word: a loop that will not settle
   under patching usually needs a design change, and that is the user's call.
 - **You build nothing.** No code, scripts, settings or docs of your own, and no edit
-  inside a builder's worktree; your writes are your notes and the decisions list.
-  Anything else goes through a pair.
-- **Spending limits.** A spending cap, quota or paid-API ceiling moves only on the
-  user's word. If you changed something a builder must now fix, the fix message says
+  inside a builder's worktree; your writes are your notes, the decisions list and the
+  git steps the run names (merges, staging for a look, worktree cleanup). Anything
+  else goes through a pair.
+- **Spending limits.** A spending cap, quota or paid-API ceiling is set or moved only on
+  the user's word. If you changed something a builder must now fix, the fix message says
   you made the change.
 
 ## The run
 
-1. **Post the dragons line, then plan the fan-out.** Your first message after the
-   skill loads, before any tool call, names both dragons with model and effort. Split
-   the work into pairs by file area. Code pairs run in parallel, each builder in its
-   own worktree. If the base has uncommitted work, ask before the first launch how to
+1. **Plan the fan-out, and open the first launch with the dragons line.** The message
+   that launches the first dragon opens with the dragons line: the skill version
+   loaded (the version folder in the "Base directory for this skill:" line, which ends
+   `double-dragon/<version>/skills/double-dragon`) and both dragons with model and
+   effort. Split the work into pairs by file area. Code pairs run in parallel, each
+   builder in its own worktree. If the base has uncommitted work, ask before the first launch how to
    build on it, and keep planning while you wait. When a doc in the repo describes
    what changed, a docs pair runs after the code merges, on the merged result, so the
    docs describe what shipped; add no docs the task did not call for. A build that
@@ -96,9 +99,12 @@ These hold for the whole run; they are why the user can let the dragons loose.
    screenshots at phone and desktop width yourself before the first review, or say
    why not in the report. Most of the real checking happens here.
 4. **Stage the review copy:** a scratch folder holding only the files the change
-   touches plus `change.diff`, never the whole repo, because the reviewer sends its
-   workspace to its provider. Test goldens go in as their diff. Before the first copy,
-   save one privacy pattern to a file in scratch: the repo's own check if it has one,
+   touches, `change.diff`, and any unchanged file the reviewer needs to judge the
+   change, named in the ask; never the whole repo, because the reviewer sends its
+   workspace to its provider. The folder's path goes too: use one that holds no
+   account name or home folder, and check it before the first ask, since masking
+   covers file contents, not the path. Test goldens go in as their diff. Before the
+   first copy, save one privacy pattern to a file in scratch: the repo's own check if it has one,
    exempting nothing the repo does not, plus this run's names. In every copy, first
    reviews and rechecks alike, mask host names, account names and the user's own
    addresses, then run the pattern on every file; print counts, never matches. Find
@@ -113,7 +119,9 @@ These hold for the whole run; they are why the user can let the dragons loose.
    sent: does not hold", with the reason.
 7. **Send the fixes to the same builder** by SendMessage, so it fixes with its context
    intact: blockers and majors only; hold every minor and nit unless the user asks,
-   cheap ones too ("fix only if free" counts as sending).
+   cheap ones too ("fix only if free" counts as sending). Your own findings from step 3
+   meet the same bar, each labelled as yours and numbered in the closed recheck
+   beside the reviewer's.
    Name in the message any small item you are not sending. When the user asks for all
    of them, first list every held item across every build, then mark each one sent or
    not sent; the report names any not sent.
@@ -121,17 +129,30 @@ These hold for the whole run; they are why the user can let the dragons loose.
    privacy check, and ask with the recheck template in a fresh conversation. Before
    merging, match every item you sent against the reply: an item the reply does not
    mention is not fixed. Apply the stop rule.
-9. **Merge and verify.** Merge the pairs' branches onto one branch locally and rerun
-   the suites on the result, then run the docs pair if there is one. After the final
+9. **Merge and verify.** Merge the pairs' branches onto one branch locally, landing
+   each builder's own commits by merging or fast-forwarding its branch, never by
+   re-applying its diff as your commit, and rerun the suites on the result before
+   anything lands. To show the change in the user's running dev server first, you may
+   apply its diff in their checkout if you say so in chat and none of the files it
+   touches holds uncommitted work of theirs (otherwise ask first); before landing the
+   branch there, undo exactly that diff (`git apply -R`) and nothing else.
+   Uncommitted work from before the run stays out of the run's commits unless the
+   user says otherwise. Then run the docs pair if there is one. After the final
    clean verdict, check any browser page in a clean browser at phone width.
-10. **Report** with the report template, as its own message, then stop. 'Waiting on
-    you' is one numbered list of everything that needs the user's word, cleanup
+10. **Report** with the report template, as its own message, then stop. Drop any
+    template line that would read "none", except Privacy and Waiting on you.
+    'Waiting on you' is one numbered list of everything that needs the user's word, cleanup
     included, with no side work in it; if an answer's number does not match, ask. If
     anything changes after the report, post a short update of what changed.
 
 **Review-first mode.** When the ask is clean-up or "review this" with nothing new to
 build, the reviewer goes first on the current code. Its findings go verbatim into the
 builder's brief, then fix and closed recheck as usual.
+
+**After the report.** A change the user asks for after the report is new work: send
+it to the same builder by SendMessage, then give it a first review with the review
+template, not a closed recheck. "Review" in the user's words goes to the reviewer
+dragon; your own checks feed the ask and never replace it.
 
 **Rulings mid-run.** When a fix, a new behavior or a departure from a repo design doc
 depends on a rule only the user can set, ask, hold that part until they answer, and
@@ -155,9 +176,10 @@ Spec: <what done looks like>
 Files you own: <paths>. Touch nothing else. Other builders own: <paths, or none>.
 Worktree: git worktree add <path> -b <branch> <base>; work and commit only there.
 Reuse before writing: <existing helpers or patterns to use>
-Tests: <exact commands>. New tests must fail on the previous commit.
+Tests: <exact commands>. New tests must fail on the base commit.
 Live checks: <what may and may not touch real data or services, or none>
-Git: commit on your branch. Never push, merge or open a PR.
+Git: commit on your branch as you go, so a stopped pass keeps its work. Never push,
+merge or open a PR.
 Shell: quote globs.
 Browser: no screenshots or browser tools; the orchestrator takes them. A headless run
 of your own code is fine.
@@ -170,8 +192,9 @@ did not run.
 ### Review ask
 
 ```
-You are the reviewer dragon. This folder holds a change: the changed files and
-change.diff. Goal of the change: <one line>.
+You are the reviewer dragon. This folder holds a change: the changed files,
+change.diff, and these unchanged files for context: <list, or none>.
+Goal of the change: <one line>.
 <read rule>
 Read the code before any notes, then list the files you read, and say whether you
 viewed any images or video and heard any audio. Report each finding
@@ -189,7 +212,7 @@ Closed recheck. <read rule>
 This folder holds only the fix diff and the files it touched. List the files you read,
 and say whether you viewed any images or video and heard any audio.
 Earlier findings, each with what the fix should do:
-1. <SEVERITY> <file:line> <finding> -> expected: <result>
+1. <SEVERITY> <reviewer or mine> <file:line> <finding> -> expected: <result>
 For each, answer FIXED or NOT FIXED with file and line. Report a new finding only if
 the fix itself caused it, with a failing scenario.
 End with exactly one line: VERDICT: CLEAN, or
@@ -199,8 +222,9 @@ VERDICT: <n> NOT FIXED, <n> NEW BLOCKER, <n> NEW MAJOR
 ### Report
 
 ```
-Double Dragon: builder <model, effort> · reviewer <model, effort>
+Double Dragon <version>: builder <model, effort> · reviewer <model, effort>
 Items: <item> · <branch> · <commit> · suites <counts>
+Look: <URL or file to open>
 Laps: <reviews, fix laps and rechecks, per pair>
 Closed: <each blocker and major, one line each>
 Severity changes: <finding> · reviewer <rating> · mine <rating> · why
