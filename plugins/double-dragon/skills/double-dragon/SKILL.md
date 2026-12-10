@@ -133,7 +133,9 @@ These hold for the whole run; they are why the user can let the dragons loose.
    each builder's own commits by merging or fast-forwarding its branch, never by
    re-applying its diff as your commit, and rerun the suites on the result before
    anything lands. To show the change in the user's running dev server first, you may
-   stage it in their checkout if you say so in chat; revert that before the merge.
+   apply its diff in their checkout if you say so in chat and none of the files it
+   touches holds uncommitted work of theirs (otherwise ask first); before landing the
+   branch there, undo exactly that diff (`git apply -R`) and nothing else.
    Uncommitted work from before the run stays out of the run's commits unless the
    user says otherwise. Then run the docs pair if there is one. After the final
    clean verdict, check any browser page in a clean browser at phone width.
@@ -174,7 +176,7 @@ Spec: <what done looks like>
 Files you own: <paths>. Touch nothing else. Other builders own: <paths, or none>.
 Worktree: git worktree add <path> -b <branch> <base>; work and commit only there.
 Reuse before writing: <existing helpers or patterns to use>
-Tests: <exact commands>. New tests must fail on the previous commit.
+Tests: <exact commands>. New tests must fail on the base commit.
 Live checks: <what may and may not touch real data or services, or none>
 Git: commit on your branch as you go, so a stopped pass keeps its work. Never push,
 merge or open a PR.
