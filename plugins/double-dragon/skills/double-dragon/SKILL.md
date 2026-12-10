@@ -77,9 +77,9 @@ These hold for the whole run; they are why the user can let the dragons loose.
 
 ## The run
 
-1. **Plan the fan-out, and open the first launch with the dragons line.** The message
-   that launches the first dragon opens with the dragons line: the skill version
-   loaded (the version folder in the "Base directory for this skill:" line, which ends
+1. **Post the dragons line, then plan the fan-out.** Your first message after the
+   skill loads, before any tool call, is the dragons line: the skill version loaded
+   (the version folder in the "Base directory for this skill:" line, which ends
    `double-dragon/<version>/skills/double-dragon`) and both dragons with model and
    effort. Split the work into pairs by file area. Code pairs run in parallel, each
    builder in its own worktree. If the base has uncommitted work, ask before the first launch how to
