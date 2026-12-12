@@ -77,8 +77,9 @@ features in verified slices. Each station is a skill, composed by name:
 **Retired** (2026-12-11): `jpb`, `digest`, `wargame`, and `shutdown`, plus
 the skills v2 experiment: the `-v2` stations (`precon-v2`, `architect-v2`,
 `blueprint-v2`, `inspect-v2`, `build-v2`, `signoff-v2`, `recheck-v2`,
-`vertical-v2`, `handoff-v2`, `ship-v2`, `sun-v2`) and the `records` engine
-they shared. They are no longer in the marketplace; their history stays in git.
+`vertical-v2`, `handoff-v2`, `ship-v2`, `sun-v2`), the `records` engine
+they shared, and the v2 `guide-findings` log and tool. They are no longer in
+the repo; their history stays in git.
 
 ## Tony Tools (`tools/`)
 
