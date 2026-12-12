@@ -1,6 +1,7 @@
 ---
 name: architect
 description: The drawings step of the build loop — one interview after /precon that produces the architecture-and-delivery doc the downstream skills consume, plus a visual of what was decided. STRICTLY user-invoked, only when Tony types /architect; never auto-invoke, suggest-invoke, or trigger from conversation shape, no matter how architecture-shaped the discussion looks.
+disable-model-invocation: true
 ---
 
 # Architect

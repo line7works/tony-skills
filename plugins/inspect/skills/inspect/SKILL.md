@@ -1,6 +1,7 @@
 ---
 name: inspect
 description: The plan-check station — adversarial review of a /blueprint build doc BEFORE /build runs it, by an inspector chosen at summon. STRICTLY user-invoked, only when Tony types /inspect; never auto-invoke or suggest-invoke, no matter how ready a fresh blueprint looks.
+disable-model-invocation: true
 ---
 
 # Inspect
