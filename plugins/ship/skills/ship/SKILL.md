@@ -17,7 +17,7 @@ The documented summon line is `/goal /ship <slice> [doc]` — bare, nothing to m
 
 ## Step 1 — Find the doc
 
-A doc named in the invocation is the doc. Otherwise the allowed sources are exactly two: the current working repo (hunted per /build's Step 1 doc tiers, its ask rules unrestated here) and the plan already established in this session. **This is a deliberate /ship-specific narrowing of /build's hunt, said aloud per rule 1:** the vault project folder, other repos, ~/Developer, and the home directory are off the table, and so is inventing narrowing heuristics across candidates (per Tony, 2026-08-20). Nothing found in those two sources — or anything the hunt cannot resolve (doc or slice) — means ask Tony specifically what he wants built: a pause, never a hunt expansion, never a stop.
+A doc named in the invocation is the doc. Otherwise the allowed sources are exactly two: the current working repo (hunted per /build's Step 1 doc tiers, its ask rules unrestated here) and the plan already established in this session. **Those two sources are the whole hunt, the same two /build's hunt covers:** other repos, ~/Developer, and the home directory are off the table, and so is inventing narrowing heuristics across candidates (per Tony, 2026-08-20). Nothing found in those two sources — or anything the hunt cannot resolve (doc or slice) — means ask Tony specifically what he wants built: a pause, never a hunt expansion, never a stop.
 
 ## Step 2 — Build
 
