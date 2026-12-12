@@ -48,7 +48,7 @@ features in verified slices. Each station is a skill, composed by name:
 - `ship` — one command that runs a slice through the whole loop with a hard lap limit
 - `vertical` — the whole-build capstone review once every slice is signed off
 - `readers` — the loop's reader component: one cold read on any roster row (a fresh Claude subagent, GPT, Gemini, DeepSeek, or Qwen), read-only against a mandate and documents, output captured verbatim with a sidecar; summoned by the review stations, or typed directly for an ad hoc read
-- `handoff` — end-of-slice thread prep: record rulings, write the handoff block, hand over the kickoff line
+- `handoff` — end-of-slice thread prep: record rulings, write the dated hand-off file under `docs/handoffs/`, hand over the kickoff line
 - `fb` — capture feedback notes verbatim
 - `huh` — re-explain the pending question in plain language, ending with a recommendation
 
@@ -61,7 +61,7 @@ features in verified slices. Each station is a skill, composed by name:
 **Project lifecycle:**
 
 - `sun` — `/sunrise` bootstraps a new project across every layer (repo, GitHub,
-  Vercel, database, Notion, Obsidian, memory) and proves it live; `/sunset`
+  Vercel, database, memory) and proves it live; `/sunset`
   archives one reversibly. One plugin, shared assets.
 
 **Making things:**

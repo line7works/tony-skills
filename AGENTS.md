@@ -50,4 +50,4 @@ Since the 2026-09-01 skills migration, the skill files a session actually runs a
 
 ## Workflow
 
-Feature branches plus PRs for ongoing changes. Never push to `main` directly (the initial scaffold commit is the only exception). Merge via the GitHub PR web UI or terminal, never GitHub Desktop.
+Feature branches plus PRs for ongoing changes. Never push to `main` directly (the initial scaffold commit is the only exception). Merge with a merge commit from the terminal or OpenBot, never GitHub Desktop.

@@ -1,11 +1,11 @@
 {
   "name": "sun",
-  "description": "Project lifecycle automation. /sunrise stands up a new project across every layer (repo, GitHub, Vercel, database, Notion, vault, memory) and proves it live; /sunset archives an abandoned one reversibly. Bundles the shared sun-cue assets.",
+  "description": "Project lifecycle automation. /sunrise stands up a new project across every layer (repo, GitHub, Vercel, database, memory) and proves it live; /sunset archives an abandoned one reversibly. Bundles the shared sun-cue assets.",
   "author": {
     "name": "Tony Coon",
     "email": "tonycoon@gmail.com"
   },
   "homepage": "https://github.com/line7works/tony-skills",
   "repository": "https://github.com/line7works/tony-skills",
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

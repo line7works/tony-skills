@@ -62,7 +62,7 @@ Status: not started
 ## Punch list
 ```
 
-The last five sections start empty and belong to the other skills — /build appends assumptions, deviations, and discoveries; /signoff and /recheck append the punch-list blocks; /handoff appends its dated blocks to `## Handoffs`; the dated `WAIVED`/`REOPENED` lines are appended by whichever station receives the user's word; and inside the punch list, /build's own lines are limited to those two plus its dated `REBUILT` line. Scaffold them; never pre-fill them. Each slice's `Status:` line is likewise maintained downstream — /build sets `built`; /signoff, /recheck, and recorded user waivers set the verdict states.
+The last five sections start empty and belong to the other skills — /build appends assumptions, deviations, and discoveries; /signoff and /recheck append the punch-list blocks; /handoff appends one dated link line per run to `## Handoffs`, pointing at the hand-off file it writes under `docs/handoffs/`; the dated `WAIVED`/`REOPENED` lines are appended by whichever station receives the user's word; and inside the punch list, /build's own lines are limited to those two plus its dated `REBUILT` line. Scaffold them; never pre-fill them. Each slice's `Status:` line is likewise maintained downstream — /build sets `built`; /signoff, /recheck, and recorded user waivers set the verdict states.
 
 ## Step 5 — Read back and stop
 

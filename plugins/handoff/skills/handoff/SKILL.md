@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: End-of-slice thread prep for the build loop — pauses on unanswered questions, records rulings, writes a dated handoff block into the build doc and a superseding memory pointer, then hands over the exact kickoff line for the fresh session. STRICTLY user-invoked, only when Tony summons it ("/handoff", "prep for the next slice", "prep the repo for slice X", "clear the thread and prep", "get ready for slice X", "get ready for the next slice"); never auto-invoke, suggest-invoke, or trigger from conversation shape. NOT for machine or terminal settle-up or account switches, and NOT for cross-machine hand-offs ("tell the laptop / tell the studio" — the claude-relay protocol in CLAUDE.md).
+description: End-of-slice thread prep for the build loop — pauses on unanswered questions, records rulings, writes a dated hand-off file under docs/handoffs/, linked from the build doc, and a superseding memory pointer, then hands over the exact kickoff line for the fresh session. STRICTLY user-invoked, only when Tony summons it ("/handoff", "prep for the next slice", "prep the repo for slice X", "clear the thread and prep", "get ready for slice X", "get ready for the next slice"); never auto-invoke, suggest-invoke, or trigger from conversation shape. NOT for machine or terminal settle-up or account switches, and NOT for cross-machine hand-offs ("tell the laptop / tell the studio" — the claude-relay protocol in CLAUDE.md).
 ---
 
 # Handoff
@@ -13,7 +13,7 @@ The end-of-phase walkthrough. `/blueprint` draws the plans, `/build` frames a sl
 
 ## Step 1 — Find the doc
 
-The siblings' hunt, same tiers, same priority: `docs/plans/*.md` (what `/blueprint` writes — the repo doc kit's folder), then the older flat `docs/<feature>-build-plan.md` — both of these are read before choosing: a candidate matches the invocation by filename (the `<topic>` of a `YYYY-MM-DD-<topic>.md` name, or the `<feature>` of a flat name), an `Intent:` line is consulted only when no filename in either matches, a filename match in either beats an Intent-line match in the other, and when a `docs/plans/` doc and a flat doc both match by filename, `docs/plans/` wins and the report says which doc it took; several plausible matches are listed and asked, never silently picked, and an invocation that names nothing to match against is a stop-and-ask, never the lone doc on disk — then any phase/slice doc under `docs/` or `plan/`, the vault project folder, or the plan established in this session — the first tier that yields a doc wins, and two candidates inside one tier is a stop-and-ask, never a silent pick.
+The siblings' hunt, same tiers, same priority: `docs/plans/*.md` (what `/blueprint` writes — the repo doc kit's folder), then the older flat `docs/<feature>-build-plan.md` — both of these are read before choosing: a candidate matches the invocation by filename (the `<topic>` of a `YYYY-MM-DD-<topic>.md` name, or the `<feature>` of a flat name), an `Intent:` line is consulted only when no filename in either matches, a filename match in either beats an Intent-line match in the other, and when a `docs/plans/` doc and a flat doc both match by filename, `docs/plans/` wins and the report says which doc it took; several plausible matches are listed and asked, never silently picked, and an invocation that names nothing to match against is a stop-and-ask, never the lone doc on disk — then any phase/slice doc under `docs/` or `plan/`, or the plan established in this session — the first tier that yields a doc wins, and two candidates inside one tier is a stop-and-ask, never a silent pick.
 
 ## Step 2 — Read the record
 
@@ -34,11 +34,11 @@ Any found: present them all in one batch and pause — nothing has been written 
 
 An answer that waives or reopens a finding is appended as the loop's dated line — `WAIVED (per user) · <YYYY-MM-DD> · severity · file:line · claim` or `REOPENED (per user) · <YYYY-MM-DD> · file:line · claim` — /handoff is then the station receiving the user's word, same law as the siblings, and after a grant or revocation it updates the slice's card from what remains open of that slice, waived items excluded: any BLOCKER open → `rejected` · else any MAJOR open → `signed off with conditions` · else → `signed off`. A slice standing `built` (a rebuild) never takes a verdict from this update — clearing or waiving its items leaves the card `built`; a fresh /signoff earns the signature. Appended `WAIVED`/`REOPENED` lines land at the ledger's home's tail, outside any block — the home is where the doc's punch-list blocks already live, or the `## Punch list` section when none exist yet, and when blocks sit in more than one place the latest-dated block's location is the home (on a date tie, the later in the file): one home per doc, never split; when records share a date, the later in the file wins — appends only land at the home's tail, so file order is time order.
 
-Every other answer lands in this run's handoff block (Step 7) as question · answer.
+Every other answer lands in this run's hand-off file (Step 7) as question · answer.
 
 ## Step 5 — Harvest the perishables
 
-Collect from this session what dies at `/clear`: the gate's answered questions, seam notes for the next slice, workarounds discovered, items pending Tony's word (a migration he must push, a deploy he must trigger), and open MINORs worth the next builder's attention. Nothing shaped like a requirement — the block is ledger, never spec, and /signoff grades against the doc's requirements alone.
+Collect from this session what dies at `/clear`: the gate's answered questions, seam notes for the next slice, workarounds discovered, items pending Tony's word (a migration he must push, a deploy he must trigger), and open MINORs worth the next builder's attention. Nothing shaped like a requirement — the hand-off file is ledger, never spec, and /signoff grades against the doc's requirements alone.
 
 ## Step 6 — Photograph the repo
 
@@ -50,11 +50,13 @@ Verified against git and the filesystem now, never trusted from session memory:
 
 ## Step 7 — Resolve the next move and write
 
-**The next move.** Clean boundary — the just-finished slice's card clear, exactly one next slice resolvable: the kickoff line is `/ship <next slice> <doc path>` (or `/build <next slice> <doc path>` for running the stations by hand — state the alternative once). Open card — BLOCKERs or MAJORs still standing: the kickoff is the fix list — the open items, then /recheck. Loop complete — every slice's card clear and no slice left to build: there is no kickoff line; the block and the report say the loop is done, and the next move is Tony's (a new /blueprint, or nothing) — never a `/ship` of a slice that doesn't exist.
+**The next move.** Clean boundary — the just-finished slice's card clear, exactly one next slice resolvable: the kickoff line is `/ship <next slice> <doc path>` (or `/build <next slice> <doc path>` for running the stations by hand — state the alternative once). Open card — BLOCKERs or MAJORs still standing: the kickoff is the fix list — the open items, then /recheck. Loop complete — every slice's card clear and no slice left to build: there is no kickoff line; the hand-off file and the report say the loop is done, and the next move is Tony's (a new /blueprint, or nothing) — never a `/ship` of a slice that doesn't exist.
 
-**The doc write.** Exactly one dated block per run, headed `### <YYYY-MM-DD> — handoff`, appended at the tail of the `## Handoffs` section — created before `## Punch list` when missing. Contents: the next move, the repo photograph, the perishables — dated heading, one line per item, ·-separated fields where fields exist. Additive-only: earlier blocks are never edited, nothing verdict-shaped is ever written, and punch-list history stays untouched beyond Step 4's sanctioned lines.
+**The file write.** Exactly one new file per run, at `docs/handoffs/<YYYY-MM-DD>-<feature>.md` in the repo (the folder created on first use). `<feature>` is the same identity the memory pointer uses (below); a same-day repeat takes `-2`, `-3` (`<YYYY-MM-DD>-<feature>-2.md`). Contents: the next move, the repo photograph, the perishables, and the gate's question · answer lines — a dated heading, one line per item, ·-separated fields where fields exist. The file carries repo truth only: no machine facts — no vault paths, home-directory paths, launchd labels, or account names. It is never edited after it is written: a new run writes a new file, and the newest is current. Nothing verdict-shaped is ever written.
 
-**The memory pointer.** One auto-memory file per feature, `handoff-<feature>` (type: project), overwritten each run — never a second dated file — pointing at the doc path, the block's date, and the kickoff line. `<feature>` is the doc's identity, derived one way per doc, every run: the `<topic>` of a `docs/plans/<YYYY-MM-DD>-<topic>.md` filename, else the `<feature>` from an older flat `docs/<feature>-build-plan.md` filename, else a slug of the doc's own top-line title; when neither yields one, ask Tony to name it — never guess, and never let two runs name the same doc differently. The MEMORY.md index line is added or updated, worded as the build loop's kickoff pointer for the named build doc — wording no session can mistake for a machine or terminal settle-up handoff — and earlier handoff pointers for the same feature are superseded, never seconded.
+**The doc link.** The build doc gets exactly one dated line per run, appended at the tail of its `## Handoffs` section — created before `## Punch list` when missing: `<YYYY-MM-DD> · handoff · <path to the file, relative to the build doc>`. Additive-only: earlier lines are never edited, and this line and Step 4's dated `WAIVED`/`REOPENED` lines (with their card updates) are the only writes to the build doc; punch-list history stays untouched beyond them.
+
+**The memory pointer.** One auto-memory file per feature, `handoff-<feature>` (type: project), overwritten each run — never a second dated file — pointing at the doc path, the hand-off file's path, and the kickoff line. `<feature>` is the doc's identity, derived one way per doc, every run: the `<topic>` of a `docs/plans/<YYYY-MM-DD>-<topic>.md` filename, else the `<feature>` from an older flat `docs/<feature>-build-plan.md` filename, else a slug of the doc's own top-line title; when neither yields one, ask Tony to name it — never guess, and never let two runs name the same doc differently. The MEMORY.md index line is added or updated, worded as the build loop's kickoff pointer for the named build doc — wording no session can mistake for a machine or terminal settle-up handoff — and earlier handoff pointers for the same feature are superseded, never seconded.
 
 ## Step 8 — Report and stop
 
@@ -63,10 +65,10 @@ Emit the `HANDOFF:` block and end the turn, closing with the statement that the 
 ## The rules
 
 1. **Photograph, never gate.** Open BLOCKERs/MAJORs change the kickoff line, never stop the run. The question gate is the one pause.
-2. **Nothing is written before the gate resolves.** An abandoned gate leaves the doc, the ledger, and memory exactly as found.
+2. **Nothing is written before the gate resolves.** An abandoned gate leaves the doc, the ledger, `docs/handoffs/`, and memory exactly as found.
 3. **The record over the recollection.** Cards, open items, and repo state come from the doc and git read now — a handoff written from memory is the unforgivable move.
-4. **The block is ledger, never spec.** Handoff notes inform the next builder; they never bind it. Requirements live in the slices alone.
-5. **Additive only.** One dated block per run at the section's tail; earlier blocks and punch-list history are never edited. The sanctioned writes, exhaustively: the handoff block, Step 4's dated `WAIVED`/`REOPENED` lines with their card updates, the checkpoint commit, and the memory pointer.
+4. **The hand-off file is ledger, never spec.** Handoff notes inform the next builder; they never bind it. Requirements live in the slices alone.
+5. **Additive only.** One new hand-off file per run, and one dated link line per run at the `## Handoffs` section's tail; earlier hand-off files, earlier link lines, and punch-list history are never edited. The sanctioned writes, exhaustively: the hand-off file, the build doc's link line, Step 4's dated `WAIVED`/`REOPENED` lines with their card updates, the checkpoint commit, and the memory pointer.
 6. **The git gates are Tony's.** Local checkpoint commits only — never push, PR, or merge.
 7. **Report faithfully.** The kickoff line matches the record, not the mood — an open card's fix list is never rounded up to a clean `/ship`.
 
@@ -77,6 +79,7 @@ Report in chat. Compact — this runs at every slice boundary and must stay fast
 ```
 HANDOFF: <feature> — after <slice>
 Doc: <path>  ·  Next: <the exact kickoff line to type>
+File: <docs/handoffs/YYYY-MM-DD-<feature>.md>
 Repo: <branch · N ahead of main · clean | checkpointed>  ·  Suite: <last-recorded state · provenance | none recorded>
 Questions: <N asked · N answered · where each answer landed>  ·  Perishables: <N carried>
 
