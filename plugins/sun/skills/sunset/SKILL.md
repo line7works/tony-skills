@@ -78,10 +78,10 @@ Names differ per layer (Vercel `project-knight`, repo `Project-Knight`, memory
    - Loose ends (surface only, never auto-acted): scan the repo for non-Vercel hosting (`wrangler.toml`/`wrangler.jsonc` = Cloudflare, `netlify.toml` = Netlify, `fly.toml` = Fly, `render.yaml` = Render) and any external tracker. Collect into one line for the preview.
    - Note any layer where nothing is found; that layer is skipped. The one exception is the home note: it holds the Sunset record, so it is never skipped for absence. When no home note is found (a project sunrised on the other Mac, or one that predates sunrise), Phase 1 creates one.
 
-2. **Git safety check** (if a local repo was found and not `--keep-local`):
+2. **Git safety check** (whenever a local repo was found, `--keep-local` or not: under `--keep-local` nothing moves, but Tony still sees what is unsaved before GitHub goes read-only):
    - `git -C <repo> status --porcelain` for uncommitted changes.
-   - `git -C <repo> log --branches --not --remotes --oneline` for unpushed commits.
-   - If either is non-empty, STOP and tell Tony exactly what is unsaved. Offer to commit and push it before archiving. Do not proceed until the repo is clean and pushed, or Tony explicitly says to archive it as-is.
+   - `git -C <repo> log --branches --not --remotes --oneline` for unpushed commits. Skip this one when `git -C <repo> remote` is empty: there is nothing to push to, so report the repo as "local only, no remote" and check uncommitted changes only.
+   - If either is non-empty, STOP and tell Tony exactly what is unsaved. Offer to save it on a local branch, never on the default branch (main, or master in older repos): when unpushed commits or uncommitted work sit on the default branch, `git -C <repo> switch -c sunset/save-<today>` from where it is (on a detached HEAD, create the branch at HEAD), which carries the unpushed commits onto the branch; then commit any uncommitted work there. Local main is left as it is. Pushing that branch, opening a PR, or merging happens only on Tony's word ("PR", "merge"), under his normal git gates. Sunset never pushes to main. Proceed once the work is committed on a branch (pushed through his gates only if he chooses), or he explicitly says to archive it as-is. The archived local repo keeps the branch either way, so nothing is lost.
 
 3. **Ask for the one-line reason.** Prompt: "One line: why are you sunsetting <project>?" Wait for his answer.
 
@@ -95,9 +95,10 @@ Names differ per layer (Vercel `project-knight`, repo `Project-Knight`, memory
                    (no home note found: "create" in place of "flip", and say so)
              archive  project store (M notes)  ->  _archive/<Name>/.claude-memory/
    Schedules cancel  <list of routines/crons tied to the project>   (none = skip)
-   Repo      move  ~/Developer/<Name>  ->  ~/Developer/_archive/<Name>   (git clean + pushed: yes)
+   Repo      move  ~/Developer/<Name>  ->  ~/Developer/_archive/<Name>   (git: clean + pushed / local only, no remote / saved on local branch <branch> / as-is by your word)
    Shortcut  remove  alias <shortcut>  from ~/.config/zsh/project-shortcuts.zsh
-   GitHub    archive  <owner>/<repo>  (read-only)
+   GitHub    tag sunset-<date> and push the tag (optional; say skip to drop it)
+             archive  <owner>/<repo>  (read-only)
    Vercel    pause    <project>  (production blocked; reversible)
    Database  backup   <provider> -> _archive/<Name>/db-backup-<date>.sql, then idle (never drop)
    Loose end surfaced only (you decide): <non-Vercel hosting / other trackers, or "none">
@@ -151,8 +152,8 @@ migration — which is why this step exists.
 
 ## Phase 4 — GitHub (skip if --keep-github)
 
-Order matters: push everything BEFORE archiving, because an archived repo is read-only and rejects pushes.
-1. Optional final marker (run before GitHub archive; after Phase 3, `<repo path>` is the archived location `~/Developer/_archive/<Name>`, or `~/Developer/<Name>` under `--keep-local`): `git -C <repo path> tag sunset-<today> && git -C <repo path> push origin sunset-<today>`.
+Order matters: any push (a branch Tony cleared through his gates, the tag below) goes BEFORE archiving, because an archived repo is read-only and rejects pushes.
+1. Optional final marker, pushed only when the preview showed it and Tony said go without skipping it (run before GitHub archive; after Phase 3, `<repo path>` is the archived location `~/Developer/_archive/<Name>`, or `~/Developer/<Name>` under `--keep-local`). Tag the remote's last pushed commit on the default branch, never local HEAD, so the tag push publishes nothing new: resolve `<default>` with `git -C <repo path> symbolic-ref --short refs/remotes/origin/HEAD` (gives `origin/<default>`; else `gh repo view <owner>/<repo> --json defaultBranchRef`), then `git -C <repo path> tag sunset-<date> origin/<default> && git -C <repo path> push origin sunset-<date>`.
 2. `gh repo archive <owner>/<repo> --yes`
 
 ## Phase 5 — Vercel (skip if --keep-vercel)
