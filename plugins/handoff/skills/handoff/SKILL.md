@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: End-of-slice thread prep for the build loop — pauses on unanswered questions, records rulings, writes a dated handoff block into the build doc and a superseding memory pointer, then hands over the exact kickoff line for the fresh session. STRICTLY user-invoked, only when Tony summons it ("/handoff", "prep for the next slice", "prep the repo for slice X", "clear the thread and prep", "get ready for slice X", "get ready for the next slice"); never auto-invoke, suggest-invoke, or trigger from conversation shape. NOT for machine or terminal settle-up or account switches (that's /shutdown), and NOT for cross-machine hand-offs ("tell the laptop / tell the studio" — the claude-relay protocol in CLAUDE.md).
+description: End-of-slice thread prep for the build loop — pauses on unanswered questions, records rulings, writes a dated handoff block into the build doc and a superseding memory pointer, then hands over the exact kickoff line for the fresh session. STRICTLY user-invoked, only when Tony summons it ("/handoff", "prep for the next slice", "prep the repo for slice X", "clear the thread and prep", "get ready for slice X", "get ready for the next slice"); never auto-invoke, suggest-invoke, or trigger from conversation shape. NOT for machine or terminal settle-up or account switches, and NOT for cross-machine hand-offs ("tell the laptop / tell the studio" — the claude-relay protocol in CLAUDE.md).
 ---
 
 # Handoff
@@ -54,7 +54,7 @@ Verified against git and the filesystem now, never trusted from session memory:
 
 **The doc write.** Exactly one dated block per run, headed `### <YYYY-MM-DD> — handoff`, appended at the tail of the `## Handoffs` section — created before `## Punch list` when missing. Contents: the next move, the repo photograph, the perishables — dated heading, one line per item, ·-separated fields where fields exist. Additive-only: earlier blocks are never edited, nothing verdict-shaped is ever written, and punch-list history stays untouched beyond Step 4's sanctioned lines.
 
-**The memory pointer.** One auto-memory file per feature, `handoff-<feature>` (type: project), overwritten each run — never a second dated file — pointing at the doc path, the block's date, and the kickoff line. `<feature>` is the doc's identity, derived one way per doc, every run: the `<topic>` of a `docs/plans/<YYYY-MM-DD>-<topic>.md` filename, else the `<feature>` from an older flat `docs/<feature>-build-plan.md` filename, else a slug of the doc's own top-line title; when neither yields one, ask Tony to name it — never guess, and never let two runs name the same doc differently. The MEMORY.md index line is added or updated, worded as the build loop's kickoff pointer for the named build doc — wording no session can mistake for a /shutdown session handoff — and earlier handoff pointers for the same feature are superseded, never seconded.
+**The memory pointer.** One auto-memory file per feature, `handoff-<feature>` (type: project), overwritten each run — never a second dated file — pointing at the doc path, the block's date, and the kickoff line. `<feature>` is the doc's identity, derived one way per doc, every run: the `<topic>` of a `docs/plans/<YYYY-MM-DD>-<topic>.md` filename, else the `<feature>` from an older flat `docs/<feature>-build-plan.md` filename, else a slug of the doc's own top-line title; when neither yields one, ask Tony to name it — never guess, and never let two runs name the same doc differently. The MEMORY.md index line is added or updated, worded as the build loop's kickoff pointer for the named build doc — wording no session can mistake for a machine or terminal settle-up handoff — and earlier handoff pointers for the same feature are superseded, never seconded.
 
 ## Step 8 — Report and stop
 
@@ -110,5 +110,5 @@ When executing this skill required working around, reinterpreting, or excepting 
 - Don't push, open a PR, or merge — the git gates are Tony's, always.
 - Don't run the test suite — report the last-recorded state with its provenance.
 - Don't start the next slice, run `/clear`, or invoke another station.
-- Don't absorb /shutdown's job (machine and terminal settle-up) or the claude-relay protocol's (cross-machine hand-offs).
+- Don't take on machine and terminal settle-up or account switches, or the claude-relay protocol's job (cross-machine hand-offs).
 - Don't photograph from memory — read the doc and git now.

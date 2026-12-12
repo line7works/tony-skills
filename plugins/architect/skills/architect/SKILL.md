@@ -146,7 +146,7 @@ When executing this skill required working around, reinterpreting, or excepting 
 
 - Don't auto-invoke, suggest-invoke, or trigger from conversation shape. Tony types it or it does not run.
 - Don't proceed docless without the gate discussion landing on a reason that is recorded in the doc's header.
-- Don't provision anything — no repos, databases, hosting, accounts, or installs — and don't invoke any loop skill (/sunrise, /blueprint, /precon, /jpb, or any other), except `/readers` for the blind review.
+- Don't provision anything — no repos, databases, hosting, accounts, or installs — and don't invoke any loop skill (/sunrise, /blueprint, /precon, or any other), except `/readers` for the blind review.
 - Don't leave the property — no web, no research subagents, no research documents. Mark the unknown for Tony instead.
 - Don't send anything to another model without Tony's explicit word in that run.
 - Don't show any reviewer Claude's work — the scope doc only, cold — and don't add a reviewer Tony didn't name.

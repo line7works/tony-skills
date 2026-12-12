@@ -17,7 +17,7 @@ Mine what already exists before asking anything:
 
 - **The discussion:** decisions made, options rejected (record these — they are descope evidence), constraints stated, names used.
 - **The repo:** the test command, existing components and conventions the slices should reuse, real file paths. Slices reference reality, not guesses.
-- **Prior docs:** a scope doc for this feature if one exists — under `docs/scope/*.md` first (the repo doc kit's folder), the older flat `docs/<idea>-scope.md` second (what /precon writes — harvest it first: its Decisions are settled ground, its Out of scope lines are descope evidence; match the doc to the named feature, and when more than one could match, list them and ask — never silently pick); a /wargame doc if one exists (its verified failure modes become constraints and acceptance criteria); an existing build doc for this feature (extend it — never fork a second plan).
+- **Prior docs:** a scope doc for this feature if one exists — under `docs/scope/*.md` first (the repo doc kit's folder), the older flat `docs/<idea>-scope.md` second (what /precon writes — harvest it first: its Decisions are settled ground, its Out of scope lines are descope evidence; match the doc to the named feature, and when more than one could match, list them and ask — never silently pick); an existing build doc for this feature (extend it — never fork a second plan).
 
 ## Step 2 — Interview
 

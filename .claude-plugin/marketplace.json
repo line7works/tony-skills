@@ -28,7 +28,7 @@
     {
       "name": "signoff",
       "source": "./plugins/signoff",
-      "description": "/signoff runs an independent adversarial review of freshly built work and ends in a signed verdict — SIGNED OFF / WITH CONDITIONS / REJECTED — plus a punch list. Reviewers who did not write the code check it against its spec. The back half of /wargame. Opus-class models or better.",
+      "description": "/signoff runs an independent adversarial review of freshly built work and ends in a signed verdict — SIGNED OFF / WITH CONDITIONS / REJECTED — plus a punch list. Reviewers who did not write the code check it against its spec. Opus-class models or better.",
       "tags": [
         "review",
         "quality-gate",
@@ -96,7 +96,7 @@
     {
       "name": "handoff",
       "source": "./plugins/handoff",
-      "description": "End-of-slice thread prep for the build loop — pauses on unanswered questions, records rulings, writes a dated handoff block into the build doc and a superseding memory pointer, then hands over the exact kickoff line for the fresh session. STRICTLY user-invoked, only when Tony summons it (\"/handoff\", \"prep for the next slice\", \"prep the repo for slice X\", \"clear the thread and prep\", \"get ready for slice X\", \"get ready for the next slice\"); never auto-invoke, suggest-invoke, or trigger from conversation shape. NOT for machine or terminal settle-up or account switches (that's /shutdown), and NOT for cross-machine hand-offs (\"tell the laptop / tell the studio\" — the claude-relay protocol in CLAUDE.md).",
+      "description": "End-of-slice thread prep for the build loop — pauses on unanswered questions, records rulings, writes a dated handoff block into the build doc and a superseding memory pointer, then hands over the exact kickoff line for the fresh session. STRICTLY user-invoked, only when Tony summons it (\"/handoff\", \"prep for the next slice\", \"prep the repo for slice X\", \"clear the thread and prep\", \"get ready for slice X\", \"get ready for the next slice\"); never auto-invoke, suggest-invoke, or trigger from conversation shape. NOT for machine or terminal settle-up or account switches, and NOT for cross-machine hand-offs (\"tell the laptop / tell the studio\" — the claude-relay protocol in CLAUDE.md).",
       "tags": [
         "build-loop",
         "session-lifecycle"
@@ -159,7 +159,7 @@
     {
       "name": "readers",
       "source": "./plugins/readers",
-      "description": "The loop's reader component: one cold read on any roster row (a fresh Claude subagent, GPT via codex exec, Gemini via the antigravity MCP, DeepSeek or Qwen via OpenRouter), read-only against a caller's mandate and documents, output captured verbatim with a sidecar. Summoned by inspect, vertical, precon, architect, jpb, signoff, wargame, and recheck; Tony can also type /readers <row> <doc> \"<mandate>\" for an ad hoc read.",
+      "description": "The loop's reader component: one cold read on any roster row (a fresh Claude subagent, GPT via codex exec, Gemini via the antigravity MCP, DeepSeek or Qwen via OpenRouter), read-only against a caller's mandate and documents, output captured verbatim with a sidecar. Summoned by inspect, vertical, precon, architect, signoff, and recheck; Tony can also type /readers <row> <doc> \"<mandate>\" for an ad hoc read.",
       "tags": [
         "build-loop",
         "readers"

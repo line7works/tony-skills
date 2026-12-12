@@ -1,6 +1,6 @@
 {
   "name": "readers",
-  "description": "The loop's reader component: one cold read on any roster row (a fresh Claude subagent, GPT via codex exec, a headless Claude reader via claude -p, Gemini via the antigravity MCP, DeepSeek or Qwen via OpenRouter), read-only, against a caller's mandate and documents, output captured verbatim. Summoned by inspect, vertical, precon, architect, jpb, signoff, wargame, and recheck; Tony can also type /readers for an ad hoc read.",
+  "description": "The loop's reader component: one cold read on any roster row (a fresh Claude subagent, GPT via codex exec, a headless Claude reader via claude -p, Gemini via the antigravity MCP, DeepSeek or Qwen via OpenRouter), read-only, against a caller's mandate and documents, output captured verbatim. Summoned by inspect, vertical, precon, architect, signoff, and recheck; Tony can also type /readers for an ad hoc read.",
   "author": {
     "name": "Tony Coon",
     "email": "tonycoon@gmail.com"
