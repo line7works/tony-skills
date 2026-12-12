@@ -1,3 +1,0 @@
-interface:
-  display_name: "Ship v2"
-  short_description: "Run one slice through build, signoff, fixes and recheck on the v2 stations"

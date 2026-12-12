@@ -54,7 +54,7 @@ Every line traces to Tony's words or an answered question. The skill records; it
 
 **The out-of-scope channel.** When Tony rules something out — an option rejected, a feature deferred, a direction declined — it lands in the doc's `Out of scope:` section with the reason, not as a Decisions line. Those lines are /blueprint's descope evidence, they trace to Tony's words or an answered question like everything else, and they are what the report's `out of scope N` counts.
 
-**Suggest only, never act.** When the idea deserves an outside panel, the skill may say "this smells like a /jpb" (Tony's multi-model product-box consensus skill, `~/Developer/tony-skills/plugins/jpb/`) in one line. When a question needs something concrete to react to, it may say "this would be easier with a throwaway to look at." That is the ceiling: it never invokes a skill (except `/readers`, the loop's reader component, for the exit test), never builds a prototype (or anything else), never queues anything. The suggestion is one line; acting on it is Tony's.
+**Suggest only, never act.** When a question needs something concrete to react to, the skill may say "this would be easier with a throwaway to look at." That is the ceiling: it never invokes a skill (except `/readers`, the loop's reader component, for the exit test), never builds a prototype (or anything else), never queues anything. The suggestion is one line; acting on it is Tony's.
 
 **The scope doc.** Written to `<repo>/docs/scope/<YYYY-MM-DD>-<idea>.md` (the repo doc kit's layout: `docs/scope/` is precon's folder, names inside are date-topic; create the folder on first use) — the repo the idea unambiguously belongs to, whether or not the session was invoked inside it, with that call ledgered as `assumed` when it wasn't; when no repo owns the idea, `~/Documents/<idea>-scope.md` — the pre-repo staging home, which /sunrise empties into the new repo's `docs/` when it creates the repo. The doc is born at the first settled ledger line — always after triage, so a napkin idea ruled "no scope doc" never leaves an orphan file. `<idea>` is a kebab-case slug of the idea's working name; when the name isn't obvious, settling it is a round-one question, and a re-invocation looks for an existing doc under that slug in three places (`docs/scope/*-<idea>.md`, the older flat `docs/<idea>-scope.md`, and `~/Documents/<idea>-scope.md`) before creating anything — rule 8 depends on the slug matching. The path is printed in the report block; relocating the doc is Tony's or /sunrise's (its staged-doc adoption step, when it creates the repo), never this skill's. The format is load-bearing — these are the sections /blueprint Step 1 harvests — so keep it exact:
 
@@ -100,7 +100,7 @@ The sitting ends by reading the record back — the ledger's decisions, assumpti
 4. **Facts are looked up, decisions are asked.** Never ask what the repo or docs can answer.
 5. **Record, don't decide.** Every ledger line traces to Tony's words or an answered question. Unsettled means `open` or `parked`.
 6. **Questions earn their slot.** Ask only where the answer could plausibly differ from the recommendation; the rest are logged as `assumed` with the why.
-7. **Suggest only, never act.** One-line pointers to /jpb or a throwaway are the ceiling. No invoking (except `/readers`, the loop's reader component, for the exit test), no building, no queuing — and anything external sends only on Tony's word in that run.
+7. **Suggest only, never act.** A one-line pointer to a throwaway is the ceiling. No invoking (except `/readers`, the loop's reader component, for the exit test), no building, no queuing — and anything external sends only on Tony's word in that run.
 8. **One living doc.** Re-invocation continues the existing scope doc in place; never fork a second one.
 9. **The gate is real.** Read back, justify the ending in one written line, stop.
 
@@ -123,7 +123,7 @@ When executing this skill required working around, reinterpreting, or excepting 
 
 - Don't research or leave the property — no web, no research docs, no research subagents. Park it instead.
 - Don't ask what the property can answer — look it up.
-- Don't invoke any skill, ever — not /jpb, not /blueprint, not a research dispatch — except `/readers`, the loop's reader component, for the exit test. Suggesting in one line is the ceiling.
+- Don't invoke any skill, ever — not /blueprint, not a research dispatch — except `/readers`, the loop's reader component, for the exit test. Suggesting in one line is the ceiling.
 - Don't build anything, prototypes included — "a throwaway would help" is something to say, not do.
 - Don't send anything to an external model without Tony's explicit word in that run.
 - Don't drip questions one at a time — batch them into rounds.

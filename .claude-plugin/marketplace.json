@@ -26,19 +26,9 @@
       ]
     },
     {
-      "name": "wargame",
-      "source": "./plugins/wargame",
-      "description": "/wargame runs an adversarial pre-mortem on any target — new project, existing feature, or planned change — with ranked, verified failure modes and kill criteria. Opus-class models or better.",
-      "tags": [
-        "planning",
-        "pre-mortem",
-        "review"
-      ]
-    },
-    {
       "name": "signoff",
       "source": "./plugins/signoff",
-      "description": "/signoff runs an independent adversarial review of freshly built work and ends in a signed verdict — SIGNED OFF / WITH CONDITIONS / REJECTED — plus a punch list. Reviewers who did not write the code check it against its spec. The back half of /wargame. Opus-class models or better.",
+      "description": "/signoff runs an independent adversarial review of freshly built work and ends in a signed verdict — SIGNED OFF / WITH CONDITIONS / REJECTED — plus a punch list. Reviewers who did not write the code check it against its spec. Opus-class models or better.",
       "tags": [
         "review",
         "quality-gate",
@@ -64,15 +54,6 @@
         "plan-check",
         "adversarial",
         "quality-gate"
-      ]
-    },
-    {
-      "name": "shutdown",
-      "source": "./plugins/shutdown",
-      "description": "Settle up before Tony restarts Terminal or switches Anthropic accounts — verify and report git state (read-only, never committing anything), write a self-contained handoff to ~/Documents/handoffs/, and save a memory pointer so the next session finds it.",
-      "tags": [
-        "session-lifecycle",
-        "handoff"
       ]
     },
     {
@@ -104,15 +85,6 @@
       ]
     },
     {
-      "name": "digest",
-      "source": "./plugins/digest",
-      "description": "Compile a repo's raw /fb feedback log into a current-state docs/notes.md — the compile half of the capture system (/fb captures, /digest compiles). Use when the user says \"/digest\", \"digest my notes\", \"compile the feedback log\", or wants the notes board refreshed. Runs only on the current repo's docs/feedback.md unless the user explicitly names another file.",
-      "tags": [
-        "feedback",
-        "docs"
-      ]
-    },
-    {
       "name": "fb",
       "source": "./plugins/fb",
       "description": "Append a feedback note verbatim to the right inbox and confirm the path — capture only, never analysis. Use when the user says \"fb\", \"log this feedback\", \"note this\", or drops a mid-thread note to record. Loop-skill notes (blueprint/build/signoff/recheck, SKILL NOTE lines) go to the loop feedback doc `~/Developer/tony-skills/docs/feedback.md`; anything else goes to the current repo's docs/feedback.md.",
@@ -124,7 +96,7 @@
     {
       "name": "handoff",
       "source": "./plugins/handoff",
-      "description": "End-of-slice thread prep for the build loop — pauses on unanswered questions, records rulings, writes a dated handoff block into the build doc and a superseding memory pointer, then hands over the exact kickoff line for the fresh session. STRICTLY user-invoked, only when Tony summons it (\"/handoff\", \"prep for the next slice\", \"prep the repo for slice X\", \"clear the thread and prep\", \"get ready for slice X\", \"get ready for the next slice\"); never auto-invoke, suggest-invoke, or trigger from conversation shape. NOT for machine or terminal settle-up or account switches (that's /shutdown), and NOT for cross-machine hand-offs (\"tell the laptop / tell the studio\" — the claude-relay protocol in CLAUDE.md).",
+      "description": "End-of-slice thread prep for the build loop — pauses on unanswered questions, records rulings, writes a dated handoff block into the build doc and a superseding memory pointer, then hands over the exact kickoff line for the fresh session. STRICTLY user-invoked, only when Tony summons it (\"/handoff\", \"prep for the next slice\", \"prep the repo for slice X\", \"clear the thread and prep\", \"get ready for slice X\", \"get ready for the next slice\"); never auto-invoke, suggest-invoke, or trigger from conversation shape. NOT for machine or terminal settle-up or account switches, and NOT for cross-machine hand-offs (\"tell the laptop / tell the studio\" — the claude-relay protocol in CLAUDE.md).",
       "tags": [
         "build-loop",
         "session-lifecycle"
@@ -137,15 +109,6 @@
       "tags": [
         "explain",
         "helper"
-      ]
-    },
-    {
-      "name": "jpb",
-      "source": "./plugins/jpb",
-      "description": "Jon's Product Box — a consensus instrument that vets an idea before it has a name. Three to six independent frontier-model \"box teams\" (GPT, Fable, Opus, Gemini, DeepSeek, Qwen) each receive the same scrubbed brief with an identical mandate and fill a strict product-box template; the run produces one output doc holding the scrubbed brief and every box verbatim. Use when Tony says \"/jpb <idea or path>\", \"run the product box on this\", \"box this idea\", or wants independent-model consensus on a product concept before /blueprint. Also \"/jpb resolve\" to record Tony's calls into an open run doc and close it.",
-      "tags": [
-        "product",
-        "consensus"
       ]
     },
     {
@@ -196,120 +159,10 @@
     {
       "name": "readers",
       "source": "./plugins/readers",
-      "description": "The loop's reader component: one cold read on any roster row (a fresh Claude subagent, GPT via codex exec, Gemini via the antigravity MCP, DeepSeek or Qwen via OpenRouter), read-only against a caller's mandate and documents, output captured verbatim with a sidecar. Summoned by inspect, vertical, precon, architect, jpb, signoff, wargame, and recheck; Tony can also type /readers <row> <doc> \"<mandate>\" for an ad hoc read.",
+      "description": "The loop's reader component: one cold read on any roster row (a fresh Claude subagent, GPT via codex exec, Gemini via the antigravity MCP, DeepSeek or Qwen via OpenRouter), read-only against a caller's mandate and documents, output captured verbatim with a sidecar. Summoned by inspect, vertical, precon, architect, signoff, and recheck; Tony can also type /readers <row> <doc> \"<mandate>\" for an ad hoc read.",
       "tags": [
         "build-loop",
         "readers"
-      ]
-    },
-    {
-      "name": "records",
-      "source": "./plugins/records",
-      "description": "The loop's records component: an append-only event log per ledger document, versioned finding IDs, source identifiers and the clearing rule, derived state, conflicting-write detection, and a tolerant importer for legacy punch-list records. No skill and no model trigger: stations reach it through one CLI (scripts/records.py) and write against references/interface.md, version 2 (a version-1 compatibility response stays available through --interface-version 1).",
-      "tags": [
-        "build-loop",
-        "records"
-      ]
-    },
-    {
-      "name": "recheck-v2",
-      "source": "./plugins/recheck-v2",
-      "description": "Pilot of the skills v2 core: closed-checklist recheck of a build doc's punch list, one portable body plus a small adapter per harness (Claude Code, Codex, OpenCode). The -v2 suffix stays while v1 recheck is installed; both are renamed at cutover.",
-      "tags": [
-        "review",
-        "quality-gate",
-        "skills-v2-pilot"
-      ]
-    },
-    {
-      "name": "build-v2",
-      "source": "./plugins/build-v2",
-      "description": "Skills v2 build core: execute one slice of a build document inside strict boundaries, with the source set computed from git, the decision and its source state pinned and verified before the document half completes, every failing or skipped check reported with its output, and the ledger kept in the records component. One portable body plus an adapter and an install kit per harness (Claude Code, Codex). The -v2 suffix stays while v1 build is installed.",
-      "tags": [
-        "build-loop",
-        "skills-v2"
-      ]
-    },
-    {
-      "name": "signoff-v2",
-      "source": "./plugins/signoff-v2",
-      "description": "Skills v2 signoff core: independent adversarial review of a built slice by reviewers who did not write it, the packet built by script from the source set with the builder's conversation withheld, the reviewer summoned through readers at the Opus-class floor the script enforces, the verdict recorded in the records component. One portable body plus an adapter and an install kit per harness (Claude Code, Codex); manual invocation only. The -v2 suffix stays while v1 signoff is installed.",
-      "tags": [
-        "review",
-        "quality-gate",
-        "skills-v2"
-      ]
-    },
-    {
-      "name": "precon-v2",
-      "source": "./plugins/precon-v2",
-      "description": "Harvest an idea discussion into a fixed-format scope doc, every decided, assumed or parked line traced to the owner's words or an answered question, the doc placed and continued by script. Strictly user-invoked. The portable precon core of the skills v2 rebuild; the -v2 suffix stays while v1 precon is installed and both are renamed at cutover.",
-      "tags": [
-        "skills-v2",
-        "precon"
-      ]
-    },
-    {
-      "name": "architect-v2",
-      "source": "./plugins/architect-v2",
-      "description": "One interview after precon that writes the one living architecture doc and renders its visual, with the scope doc's decided lines passed forward by script, never re-asked, and the run log continued, never rewritten. Strictly user-invoked. The portable architect core of the skills v2 rebuild; the -v2 suffix stays while v1 architect is installed and both are renamed at cutover.",
-      "tags": [
-        "skills-v2",
-        "architect"
-      ]
-    },
-    {
-      "name": "blueprint-v2",
-      "source": "./plugins/blueprint-v2",
-      "description": "Draft a build document in dependency-ordered, verifiable slices, every requirement traced and the load-bearing forms rendered by script, so build, signoff and recheck read what they read today. The portable blueprint core of the skills v2 rebuild; the -v2 suffix stays while v1 blueprint is installed and both are renamed at cutover.",
-      "tags": [
-        "skills-v2",
-        "blueprint"
-      ]
-    },
-    {
-      "name": "inspect-v2",
-      "source": "./plugins/inspect-v2",
-      "description": "Check a build doc before it is built: fresh inspectors read a packet built by script from the build doc, the scope doc and the code book alone; surviving findings are raised in the shared records and the plan is stamped with the model that inspected it. Strictly user-invoked. The portable inspect core of the skills v2 rebuild; the -v2 suffix stays while v1 inspect is installed and both are renamed at cutover.",
-      "tags": [
-        "skills-v2",
-        "inspect"
-      ]
-    },
-    {
-      "name": "vertical-v2",
-      "source": "./plugins/vertical-v2",
-      "description": "The whole-build adversarial review after every slice is signed off: the gate read from the records and the build doc, the base and source scope computed by script, cold packets with prior verdicts and author advocacy left out, the local fleet first, outside reviewers on the owner's word, every outside finding verified, one verdict doc. The portable vertical core of the skills v2 rebuild; the -v2 suffix stays while v1 vertical is installed and both are renamed at cutover.",
-      "tags": [
-        "skills-v2",
-        "vertical"
-      ]
-    },
-    {
-      "name": "handoff-v2",
-      "source": "./plugins/handoff-v2",
-      "description": "The end-of-slice photograph rebuilt from the records component and git, the question gate, one additive block in the build doc and the next move. Strictly user-invoked. The portable handoff core of the skills v2 rebuild; the -v2 suffix stays while v1 handoff is installed and both are renamed at cutover.",
-      "tags": [
-        "skills-v2",
-        "handoff"
-      ]
-    },
-    {
-      "name": "ship-v2",
-      "source": "./plugins/ship-v2",
-      "description": "The coordinator that takes one slice through build-v2, signoff-v2, the fixes and recheck-v2, calling only qualified v2 stations and proving it with a trace. The portable ship core of the skills v2 rebuild; the -v2 suffix stays while v1 ship is installed and both are renamed at cutover.",
-      "tags": [
-        "skills-v2",
-        "ship"
-      ]
-    },
-    {
-      "name": "sun-v2",
-      "source": "./plugins/sun-v2",
-      "description": "Sunrise and sunset rebuilt as one deterministic lifecycle tool and two skills: a look, a preview, the owner's go, then a journaled run that can be resumed or closed, across the repository, GitHub, hosting, the database, the vault, memory and the terminal shortcut. Sunset keeps a database backup and archives reversibly; restore reverses it. The -v2 suffix stays while v1 sun is installed and both are renamed at cutover.",
-      "tags": [
-        "skills-v2",
-        "project-lifecycle"
       ]
     },
     {
