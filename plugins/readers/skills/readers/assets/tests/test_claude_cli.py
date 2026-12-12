@@ -26,7 +26,16 @@ import readers  # noqa: E402  (the module, for compose() and the fixed lists onl
 ENTRY = os.path.join(ASSETS, "readers")
 CANNED = os.path.join(ASSETS, "fixtures", "canned")
 ROW = "claude-opus-cli"
+# The commit before the claude-cli lane landed: its row list plus ROW, appended last, is the row
+# list now (the lane added one row and removed, renamed or reordered none).
 BASE_COMMIT = "8d258fc"
+# The commit holding the current intended roster: every field of every row and every top-level key
+# equals the roster there. A deliberate roster edit moves this pin to its own commit, on the same
+# branch, and names why. Moved from 8d258fc to 15ce945 on 2026-12-12: the only differences were the
+# Gemini row's model and quirks, repinned on purpose in 5355ffc (2026-10-25) and 15ce945
+# (2026-11-23, Tony: "make our default gemini model NEON"); 15ce945 is the last commit that changed
+# the roster's content, and main's roster is byte-identical to it.
+ROSTER_PIN = "15ce945"
 ROSTER_REL = "plugins/readers/skills/readers/assets/roster.json"
 
 # The stand-in `claude`: a /bin/sh front that records the environment it was given before any
@@ -403,16 +412,21 @@ class TheRoster(unittest.TestCase):
         if not top:
             self.skipTest("no git checkout around the assets (the installed shape): the base roster "
                           "cannot be read")
-        proc = subprocess.run([git, "-C", top, "show", "%s:%s" % (BASE_COMMIT, ROSTER_REL)],
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        if proc.returncode != 0:
-            self.skipTest("commit %s is not in this checkout: %s" % (BASE_COMMIT, proc.stderr.decode()))
-        base = json.loads(proc.stdout.decode("utf-8"))
+        rosters = {}
+        for commit in (BASE_COMMIT, ROSTER_PIN):
+            proc = subprocess.run([git, "-C", top, "show", "%s:%s" % (commit, ROSTER_REL)],
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            if proc.returncode != 0:
+                self.skipTest("commit %s is not in this checkout: %s" % (commit, proc.stderr.decode()))
+            rosters[commit] = json.loads(proc.stdout.decode("utf-8"))
+        base, pinned = rosters[BASE_COMMIT], rosters[ROSTER_PIN]
         now = readers.load_roster()
+        self.assertEqual([r["id"] for r in now["rows"]], [r["id"] for r in base["rows"]] + [ROW])
         self.assertEqual({k: v for k, v in now.items() if k != "rows"},
-                         {k: v for k, v in base.items() if k != "rows"})
-        self.assertEqual(now["rows"][:len(base["rows"])], base["rows"])
-        self.assertEqual([r["id"] for r in now["rows"][len(base["rows"]):]], [ROW])
+                         {k: v for k, v in pinned.items() if k != "rows"})
+        self.assertEqual(len(now["rows"]), len(pinned["rows"]))
+        for row, pinned_row in zip(now["rows"], pinned["rows"]):
+            self.assertEqual(row, pinned_row, row["id"])
 
 
 if __name__ == "__main__":
