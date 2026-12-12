@@ -2,7 +2,7 @@
 
 A Claude Code plugin marketplace: the skills Tony Coon builds and runs on his
 own machines, published so anyone can install them.
-Thirty-three plugins covering thirty-four skills — a full build loop (blueprint → build → signoff → recheck, with
+Eighteen plugins covering nineteen skills — a full build loop (blueprint → build → signoff → recheck, with
 /ship to run a whole lap), project lifecycle bootstrapping, image generation,
 adversarial reviews, and a handful of workshop utilities — plus a `tools/`
 shelf of non-plugin tools and specs.
@@ -22,8 +22,8 @@ Swap `huh` for any plugin below. Update later with
 **Fair warning:** these are personal, working skills, shared as-is. Several are
 wired to Tony's own setup — absolute paths under `~/Developer`, machine names,
 a two-Mac relay protocol, live production endpoints for his sites. The
-self-contained ones (`huh`, `blueprint`, `build`, `digest`) travel well;
-`signoff`, `recheck`, `wargame`, and `ship` (which runs the first two) need
+self-contained ones (`huh`, `blueprint`, `build`) travel well;
+`signoff`, `recheck`, and `ship` (which runs both) need
 the `readers` plugin installed beside them. Others carry hard-wired paths into
 Tony's clone of this repo — `inspect` reads its code book from
 `~/Developer/tony-skills/...` at run time, `fb` routes loop notes to a file
@@ -39,7 +39,6 @@ you adapt rather than run unmodified.
 features in verified slices. Each station is a skill, composed by name:
 
 - `precon` — harvest a free-flowing idea discussion into a fixed-format scope doc
-- `jpb` — Jon's Product Box: 3–6 independent frontier-model "box teams" vet an idea before it has a name
 - `architect` — the drawings step: settle the first user's walkthrough and the one-way doors in one architecture doc (hand-pointed downstream for now)
 - `blueprint` — draft a build doc in dependency-ordered, verifiable slices
 - `inspect` — adversarial review of a build doc *before* anything is built
@@ -49,10 +48,8 @@ features in verified slices. Each station is a skill, composed by name:
 - `ship` — one command that runs a slice through the whole loop with a hard lap limit
 - `vertical` — the whole-build capstone review once every slice is signed off
 - `readers` — the loop's reader component: one cold read on any roster row (a fresh Claude subagent, GPT, Gemini, DeepSeek, or Qwen), read-only against a mandate and documents, output captured verbatim with a sidecar; summoned by the review stations, or typed directly for an ad hoc read
-- `records` — the loop's records component: an append-only event log per ledger document, versioned finding IDs, source identifiers, derived state, and a tolerant importer for legacy records; no skill of its own, stations reach it through one CLI and `references/interface.md`
-- `precon-v2` / `architect-v2` / `blueprint-v2` / `inspect-v2` / `recheck-v2` / `build-v2` / `signoff-v2` / `vertical-v2` / `handoff-v2` / `ship-v2` — the skills v2 cores (precon, architect, blueprint, inspect, pilot recheck, build, signoff, vertical, handoff, ship): one portable body each plus an adapter and an install kit per harness, the ledger kept in `records`; the `-v2` suffix stays until cutover
 - `handoff` — end-of-slice thread prep: record rulings, write the handoff block, hand over the kickoff line
-- `fb` / `digest` — capture feedback notes verbatim / compile them into a current-state notes board
+- `fb` — capture feedback notes verbatim
 - `huh` — re-explain the pending question in plain language, ending with a recommendation
 
 **Quick work:**
@@ -66,25 +63,22 @@ features in verified slices. Each station is a skill, composed by name:
 - `sun` — `/sunrise` bootstraps a new project across every layer (repo, GitHub,
   Vercel, database, Notion, Obsidian, memory) and proves it live; `/sunset`
   archives one reversibly. One plugin, shared assets.
-- `sun-v2`: `sunrise-v2` and `sunset-v2`, the same lifecycle rebuilt as one
-  deterministic tool: a preview, the owner's go, then a journaled run that can be
-  resumed or closed; sunset keeps a database backup, and restore reverses it. The
-  `-v2` suffix stays until cutover.
-- `shutdown` — settle up before a terminal restart or account switch: git
-  report, self-contained handoff file, memory pointer.
 
 **Making things:**
 
 - `forge` — Claude-driven image generation on Fal.ai: the skill writes prompts,
   runs vision QA, and renders on-brand images through a bundled
   dependency-free Python CLI. Model-agnostic, cost-capped, manifest-audited.
-- `wargame` — adversarial pre-mortem of any target; ranked, verified failure
-  modes with an anti-theater rule (high-ranked failures must convert to real
-  checks). Opus-class model floor.
 - `print-tune` — collaborative per-setting print tuning for the Bambu H2C,
   driven by a sourced setting playbook.
 - `arcade` — publish, update, reorder, and take down pages on the Line 7
   Arcade (Tony's live site) via the bundled `arcade-publish` CLI.
+
+**Retired** (2026-12-11): `jpb`, `digest`, `wargame`, and `shutdown`, plus
+the skills v2 experiment: the `-v2` stations (`precon-v2`, `architect-v2`,
+`blueprint-v2`, `inspect-v2`, `build-v2`, `signoff-v2`, `recheck-v2`,
+`vertical-v2`, `handoff-v2`, `ship-v2`, `sun-v2`) and the `records` engine
+they shared. They are no longer in the marketplace; their history stays in git.
 
 ## Tony Tools (`tools/`)
 
@@ -109,7 +103,7 @@ Code:
 ## Layout
 
 ```
-.claude-plugin/marketplace.json   the catalog — 32 entries
+.claude-plugin/marketplace.json   the catalog — 18 entries
 plugins/<name>/                   one plugin per skill (sun bundles sunrise+sunset)
   .claude-plugin/plugin.json
   skills/<skill>/SKILL.md         (+ assets/, nested or at plugin root)
