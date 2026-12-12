@@ -48,7 +48,7 @@ features in verified slices. Each station is a skill, composed by name:
 - `ship` — one command that runs a slice through the whole loop with a hard lap limit
 - `vertical` — the whole-build capstone review once every slice is signed off
 - `readers` — the loop's reader component: one cold read on any roster row (a fresh Claude subagent, GPT, Gemini, DeepSeek, or Qwen), read-only against a mandate and documents, output captured verbatim with a sidecar; summoned by the review stations, or typed directly for an ad hoc read
-- `handoff` — end-of-slice thread prep: record rulings, write the handoff block, hand over the kickoff line
+- `handoff` — end-of-slice thread prep: record rulings, write the dated hand-off file under `docs/handoffs/`, hand over the kickoff line
 - `fb` — capture feedback notes verbatim
 - `huh` — re-explain the pending question in plain language, ending with a recommendation
 
@@ -61,7 +61,7 @@ features in verified slices. Each station is a skill, composed by name:
 **Project lifecycle:**
 
 - `sun` — `/sunrise` bootstraps a new project across every layer (repo, GitHub,
-  Vercel, database, Notion, Obsidian, memory) and proves it live; `/sunset`
+  Vercel, database, memory) and proves it live; `/sunset`
   archives one reversibly. One plugin, shared assets.
 
 **Making things:**
@@ -108,7 +108,7 @@ Code:
 plugins/<name>/                   one plugin per skill (sun bundles sunrise+sunset)
   .claude-plugin/plugin.json
   skills/<skill>/SKILL.md         (+ assets/, nested or at plugin root)
-docs/                             the loop's paper trail: scope/ plans/ reviews/ architecture/ evidence/
+docs/                             the loop's paper trail: scope/ plans/ reviews/ architecture/ evidence/ handoffs/
 tools/                            the non-plugin shelf
 ```
 
@@ -117,8 +117,8 @@ repo doc kit says: `docs/scope/` holds what `/precon` writes, `docs/plans/`
 what `/blueprint` writes (the build docs `/build`, `/signoff`, and `/recheck`
 work from), `docs/reviews/` the verdict docs `/signoff` and `/vertical` write
 plus cold reads and raw inspect output, `docs/architecture/` what `/architect`
-writes, and `docs/evidence/` the requirement maps and other proof a slice leaves
-behind. It ships in the repo on purpose: the loop skills above produced it, so
+writes, `docs/evidence/` the requirement maps and other proof a slice leaves
+behind, and `docs/handoffs/` the dated hand-off files `/handoff` writes. It ships in the repo on purpose: the loop skills above produced it, so
 it doubles as their worked example.
 
 ## License
