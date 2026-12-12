@@ -285,7 +285,7 @@
       },
       "available": true,
       "reasoning": "n/a",
-      "quirks": "Pinned to the harness model name fable (what the Agent and Workflow tools accept), not an API id. Eligible at the Opus-class floor. Host lane (Slice C): same routes as claude-session with the model pinned by name in the Workflow script or the Agent call. Isolation labels for starved and packet-only inherited from claude-session's 2026-09-06 measurement: the same Workflow route and the same tool_uses count, with only the model name pinned.",
+      "quirks": "Pinned to the harness model name fable (what the Agent and Workflow tools accept), not an API id. Eligible per wargame SKILL.md:12. Host lane (Slice C): same routes as claude-session with the model pinned by name in the Workflow script or the Agent call. Isolation labels for starved and packet-only inherited from claude-session's 2026-09-06 measurement: the same Workflow route and the same tool_uses count, with only the model name pinned.",
       "guide": "",
       "verified_at": "2026-09-06"
     },
@@ -330,7 +330,7 @@
       },
       "available": true,
       "reasoning": "n/a",
-      "quirks": "Pinned to the harness model name opus, not an API id. Eligible at the Opus-class floor. Host lane (Slice C): same routes as claude-session with the model pinned by name in the Workflow script or the Agent call. Isolation labels for starved and packet-only inherited from claude-session's 2026-09-06 measurement: the same Workflow route and the same tool_uses count, with only the model name pinned.",
+      "quirks": "Pinned to the harness model name opus, not an API id. Eligible per wargame SKILL.md:12. Host lane (Slice C): same routes as claude-session with the model pinned by name in the Workflow script or the Agent call. Isolation labels for starved and packet-only inherited from claude-session's 2026-09-06 measurement: the same Workflow route and the same tool_uses count, with only the model name pinned.",
       "guide": "",
       "verified_at": "2026-09-06"
     },
