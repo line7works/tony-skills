@@ -167,7 +167,7 @@ up), so the repo comes first.
    - `README.md` — name, one-liner, dev commands, links.
    - `.gitignore` — archetype-appropriate. **Then append `!.env.example`** so the example env is actually tracked: scaffolder `.gitignore`s use `.env*`, which silently swallows `.env.example`. Verify after the commit: `.env.example` tracked, `.env.local` still ignored. Phase 3 step 2 re-asserts this negation after `vercel link`, which appends `.env*` below it; the two sites are one rule.
    - `.env.example` — committed, keys present with no values.
-   - `docs/.gitkeep` — an empty file so git tracks the empty `docs/` folder; the loop's paperwork lands in subfolders of `docs/` (`scope/`, `architecture/`, `plans/`, `reviews/`), each created by the first skill that writes there (or by step 5 below).
+   - `docs/.gitkeep` — an empty file so git tracks the empty `docs/` folder; the loop's paperwork lands in subfolders of `docs/` (`scope/`, `architecture/`, `plans/`, `reviews/`, `handoffs/`), each created by the first skill that writes there (or by step 5 below).
 4. **Idempotent git init.** The scaffolder may have already `git init`'d (and committed), so: init only if not already a repo; ensure the default branch is `main`. Never assume a clean slate.
 5. **Adopt staged docs.** Loop paperwork written before a repo existed sits in `~/Documents` (precon's and architect's pre-repo staging). First check the destinations for a doc a previous, interrupted run already adopted (`docs/scope/*-<slug>.md`, `docs/architecture/*-<slug>.md`, `docs/reviews/*-precon-cold-read-<slug>*.md`, `docs/reviews/*-architect-review-<slug>-*.md`): each hit is reported as `already adopted: <path>`, counts in the Phase 7 summary, and its staged source is not looked for again. Then look for exactly these, matched by the project's `<slug>`:
    - `~/Documents/<slug>-scope.md` → `docs/scope/<YYYY-MM-DD>-<slug>.md`
@@ -184,7 +184,7 @@ Create the remote and link it, without pushing. The one push waits for Phase 5,
 after every tracked-file edit and the kit check have landed.
 
 1. `gh repo create tiny-tunnel-dot/<repo> --private --source=. --remote=origin` (`--public` if chosen). No `--push`: the GitHub repo stays empty until Phase 5.
-2. **Invite the collaborator the global rules name for every new GitHub repo.** The login and the level come from the global rules loaded in this session, never from this file. If the session has no rules naming one, stop and ask Tony; never guess a login. The level follows the owner: read it with `gh api users/<owner> --jq .type` (`User` = a personal account → `permission=push`, which is write; `Organization` → `permission=admin`). Send it with `gh api -X PUT repos/<owner>/<repo>/collaborators/<login> -f permission=<push|admin>`, then confirm with `gh api repos/<owner>/<repo>/invitations` (the login appears; GitHub lists `push` as `write`). A failed invite is not a reason to roll back: carry the exact error to the summary's Invite line and continue.
+2. **Invite the collaborator the global rules name for every new GitHub repo.** The login and the level come from the global rules loaded in this session, never from this file. If the session has no rules naming one, stop and ask Tony; never guess a login. The level follows the owner: read it with `gh api users/<owner> --jq .type` (`User` = a personal account → `permission=push`, which is write; `Organization` → `permission=admin`). Send it with `gh api -X PUT repos/<owner>/<repo>/collaborators/<login> -f permission=<push|admin>`, then confirm with `gh api repos/<owner>/<repo>/invitations` (the login appears; GitHub lists `push` as `write`). When no pending invitation names the login (an organization member is granted access directly, with no invitation), confirm instead with `gh api repos/<owner>/<repo>/collaborators/<login>`: a 204 means access is already granted. A failed invite is not a reason to roll back: carry the exact error to the summary's Invite line and continue.
 3. **Confirm the branch rule** is in `AGENTS.md` (the seeded Gates section carries it): feature branches + PRs, never push to `main` (Tony's standing rule). Optionally add a GitHub ruleset requiring PRs via `gh api`, but only after Phase 5's push has landed: a PR-only ruleset rejects that push. Note that branch protection on Free private repos may be limited, so if it errors, leave it documented rather than failing the run.
 
 ## Phase 3 — Vercel (the meter)  [archetype-gated; skip if --no-vercel]
@@ -229,7 +229,7 @@ push carries the finished first day.
 
 2. **The guarded commit and the one push.** In the new repo's root, read `git status --porcelain`. If it prints anything, first read the list: a line naming `.env.local`, any `.env*` other than `.env.example`, `.vercel/`, or a key or certificate file is a STOP, never a commit (the ignore set the scaffolder and Phase 3 step 2 built has a hole; fix `.gitignore` and rerun). Otherwise stage, commit, and push as one command line that guards the ignore set (each guard applies only when the file exists, so a library or script repo with no `.env*` pattern and no `.env.local` passes) and reports its own result: `{ [ ! -e .env.local ] || git check-ignore -q .env.local; } && { [ ! -e .vercel ] || git check-ignore -q .vercel; } && git add -A && git commit -m "sunrise: post-link .gitignore re-assert and kit edits" && git push -u origin main && echo PREFLIGHT PUSHED || echo PREFLIGHT FAILED`. When the porcelain is already empty (nothing left to commit), the line is the push alone: `git push -u origin main && echo PREFLIGHT PUSHED || echo PREFLIGHT FAILED`. The `-u` is needed: Phase 2 created `origin` without pushing, so `main` has no upstream until this push sets it. The pass test is the push, not a clean tree: `PREFLIGHT PUSHED` printed, `git status -sb` shows `main...origin/main` with no `[ahead N]`, and `git status --porcelain` is empty (a commit that landed while the push was rejected, by a PR-only ruleset, an auth failure, or a missing remote, leaves the tree clean and the remote empty). `PREFLIGHT FAILED`, a missing upstream, an `[ahead N]`, or anything still dirty is a STOP: report the exact line and do not print the summary. Under `--no-github` there is no remote: run the same line without the push, `{ [ ! -e .env.local ] || git check-ignore -q .env.local; } && { [ ! -e .vercel ] || git check-ignore -q .vercel; } && git add -A && git commit -m "sunrise: post-link .gitignore re-assert and kit edits" && echo PREFLIGHT COMMITTED || echo PREFLIGHT FAILED` (nothing to run when the porcelain is already empty), the pass test is `PREFLIGHT COMMITTED` (or the already-empty porcelain) plus an empty porcelain, and Phase 7's Repo line says "(git init, local only)" instead of "(git init, pushed once)". This push creates `main` on a repo nobody else has touched; it is the one push Tony's ruling allows, not a precedent. Only after this passes may Phase 7's summary print "(git init, pushed once)".
 
-3. **After the push, nothing goes to `main`.** Anything that must change once step 2 has passed (a fix for a failed deploy, a kit fix found later, a tracked-file change the Phase 4 retry left behind) goes on a branch: `git switch -c sunrise/<topic>`, commit it there as a local commit, and stop. Report the branch, the commit, and why it was needed in place of `SUNRISE COMPLETE`. The git gates are Tony's: no push, PR or merge without his word. Under `--no-github` the same holds from step 2's commit on: a later fix is a local commit on a branch, reported.
+3. **After the push, nothing goes to `main`.** Anything that must change once step 2 has passed (a fix for a failed deploy, a kit fix found later) goes on a branch: `git switch -c sunrise/<topic>`, commit it there as a local commit, and stop. Report the branch, the commit, and why it was needed in place of `SUNRISE COMPLETE`. The git gates are Tony's: no push, PR or merge without his word. Under `--no-github` the same holds from step 2's commit on: a later fix is a local commit on a branch, reported.
 
 ## Phase 6 — CLI / Claude Code memory + terminal shortcut
 
@@ -266,7 +266,8 @@ check is 4/4. Nothing in this phase pushes; a fix it finds follows Phase 5 step 
      Docs     -> adopted: <each moved doc's new path; "already adopted" for docs an
                  earlier run moved; or "nothing staged">
      GitHub   -> tiny-tunnel-dot/<repo> (private)
-     Invite   -> <login> invited (<push | admin>), pending acceptance; or FAILED: <error>
+     Invite   -> <login> (<push | admin>): invited (pending acceptance); or granted
+                 (already a member); or FAILED: <error>
      Vercel   -> linked, auto-deploys on; live: <url> (200)
      Database -> <provider> via Vercel Marketplace; .env.local pulled
      Memory   -> project_<slug_>.md created + indexed
@@ -324,7 +325,7 @@ via /sunrise; green baseline.
 
 ## Where to look
 - Loop paperwork: `docs/scope/` (scope docs), `docs/architecture/` (architecture docs),
-  `docs/plans/` (build docs), `docs/reviews/` (verdicts)
+  `docs/plans/` (build docs), `docs/reviews/` (verdicts), `docs/handoffs/` (dated hand-offs)
 
 ## Gates
 - Feature branches + PRs. Never push to `main`.

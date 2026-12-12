@@ -108,7 +108,7 @@ Code:
 plugins/<name>/                   one plugin per skill (sun bundles sunrise+sunset)
   .claude-plugin/plugin.json
   skills/<skill>/SKILL.md         (+ assets/, nested or at plugin root)
-docs/                             the loop's paper trail: scope/ plans/ reviews/ architecture/ evidence/
+docs/                             the loop's paper trail: scope/ plans/ reviews/ architecture/ evidence/ handoffs/
 tools/                            the non-plugin shelf
 ```
 
@@ -117,8 +117,8 @@ repo doc kit says: `docs/scope/` holds what `/precon` writes, `docs/plans/`
 what `/blueprint` writes (the build docs `/build`, `/signoff`, and `/recheck`
 work from), `docs/reviews/` the verdict docs `/signoff` and `/vertical` write
 plus cold reads and raw inspect output, `docs/architecture/` what `/architect`
-writes, and `docs/evidence/` the requirement maps and other proof a slice leaves
-behind. It ships in the repo on purpose: the loop skills above produced it, so
+writes, `docs/evidence/` the requirement maps and other proof a slice leaves
+behind, and `docs/handoffs/` the dated hand-off files `/handoff` writes. It ships in the repo on purpose: the loop skills above produced it, so
 it doubles as their worked example.
 
 ## License
