@@ -76,7 +76,7 @@ Names differ per layer (Vercel `project-knight`, repo `Project-Knight`, memory
    - Vercel: read `<repo>/.vercel/project.json` for `projectId` + `orgId` (teamId); else match the name via the Vercel MCP `list_projects`. No match means not on Vercel; skip.
    - Database: grep the repo env (`.env`, `.env.local`, `.vercel/.env*`, or `vercel env pull`) for `DATABASE_URL` / `POSTGRES_URL` / `NEON_*` / `SUPABASE_*`. Identify the provider from the host (`*.neon.tech` = Neon, `*.supabase.co` / `*.pooler.supabase.com` = Supabase, else note the host and ask). **Capture the connection string now** for the backup step. None found means skip.
    - Loose ends (surface only, never auto-acted): scan the repo for non-Vercel hosting (`wrangler.toml`/`wrangler.jsonc` = Cloudflare, `netlify.toml` = Netlify, `fly.toml` = Fly, `render.yaml` = Render) and any external tracker. Collect into one line for the preview.
-   - Note any layer where nothing is found; that layer is skipped.
+   - Note any layer where nothing is found; that layer is skipped. The one exception is the home note: it holds the Sunset record, so it is never skipped for absence. When no home note is found (a project sunrised on the other Mac, or one that predates sunrise), Phase 1 creates one.
 
 2. **Git safety check** (if a local repo was found and not `--keep-local`):
    - `git -C <repo> status --porcelain` for uncommitted changes.
@@ -92,6 +92,7 @@ Names differ per layer (Vercel `project-knight`, repo `Project-Knight`, memory
    ─────────────────────────────────────────────────────────
    Memory    flip  home note project_<slug_>.md  status: archived + de-index;
                    append the ## Sunset (<date>) record
+                   (no home note found: "create" in place of "flip", and say so)
              archive  project store (M notes)  ->  _archive/<Name>/.claude-memory/
    Schedules cancel  <list of routines/crons tied to the project>   (none = skip)
    Repo      move  ~/Developer/<Name>  ->  ~/Developer/_archive/<Name>   (git clean + pushed: yes)
@@ -113,7 +114,7 @@ Names differ per layer (Vercel `project-knight`, repo `Project-Knight`, memory
 
 Claude Code memory is per launch-directory, so a sunset project has up to two stores.
 
-1. **Home summary note** (`~/.claude/projects/-Users-tonycoon/memory/project_<slug_>.md`): set frontmatter `status: archived`, add `archived: <today>`, keep the file, and move its bullet in that store's `MEMORY.md` under an `## Archived` heading (create it if missing). Then append the `## Sunset (<today>)` section to the end of the note (template at the bottom), with Tony's reason in his words. Later phases record what they did in this section; it is the sunset's one record.
+1. **Home summary note** (`~/.claude/projects/-Users-tonycoon/memory/project_<slug_>.md`): set frontmatter `status: archived`, add `archived: <today>`, keep the file, and move its bullet in that store's `MEMORY.md` under an `## Archived` heading (create it if missing). Then append the `## Sunset (<today>)` section to the end of the note (template at the bottom), with Tony's reason in his words. Later phases record what they did in this section; it is the sunset's one record. When Phase 0 found no home note, create a minimal one first: memory frontmatter with `name: <slug>`, a one-line `description` marking it archived, `metadata: { type: project }`, `status: archived` and `archived: <today>`; a one-line body naming the project; and a line for it under `## Archived` in that store's `MEMORY.md` (create the heading if missing). Then append the same `## Sunset (<today>)` record.
 2. **The project's own store** (`~/.claude/projects/*<Name>*/memory/`): Claude Code keys it to the launch directory, so it is orphaned the moment `~/Developer/<Name>` moves. Nothing is copied here. The copy happens in Phase 3, after the repo has moved, into the moved repo at `~/Developer/_archive/<Name>/.claude-memory/`, so that no step creates `~/Developer/_archive/<Name>` before the repo arrives (a pre-made archive folder turned Phase 3's `mv` into a nest on 2026-09-05). Under `--keep-local` the repo stays where it is, the store is not orphaned, and no copy is made anywhere.
 
 ## Phase 2 — Scheduled agents and crons (cancel)
