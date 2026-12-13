@@ -135,6 +135,8 @@ succeeds. There is no website.
    Vercel   link project <slug> (auto-connects GitHub repo; auto-deploys on)
    Database vercel integration add supabase (auto-connect + auto-pull)
             -> .env.local (POSTGRES_URL + keys, ~17 vars)
+   Tools    .mcp.json: <server> (Supabase database)
+            (or "none (no Supabase database)")
    Memory   create project_<slug_>.md + MEMORY.md line
    Shortcut append alias <shortcut> -> ~/Developer/<Name>
             to ~/.config/zsh/project-shortcuts.zsh (name is free)
@@ -147,7 +149,10 @@ succeeds. There is no website.
    The `Docs` line comes from running Phase 1 step 5's lookup read-only here, both
    halves (already-adopted docs in the repo's `docs/` subfolders, then staged matches;
    list them, move nothing), so the seed set and every adoption are visible before
-   anything is written, and a resumed run shows what an earlier run already moved. If `--dry-run`, stop here. Otherwise wait for an
+   anything is written, and a resumed run shows what an earlier run already moved. The `Tools`
+   line names `<server>` by Phase 4 step 6's rule (from the global rules, never guessed; none
+   named means stop and ask before printing the preview); it reads `none (no Supabase database)`
+   under `--no-db`, `--db neon`, or an archetype whose database default is off. If `--dry-run`, stop here. Otherwise wait for an
    explicit "go" before Phase 1.
 
 ---
@@ -208,6 +213,56 @@ provider through the same flow — provider-agnostic.
 3. **Database name MUST match the project: `<slug>-db`.** The Marketplace auto-generates a junk name (`supabase-gray-umbrella` style) that later reads as cruft — RJ-Hauler's DB sat unidentifiable as `supabase-yellow-island` until 2026-08-14. If the provisioning command accepts a resource name, pass `<slug>-db` up front; otherwise, immediately after provisioning, rename the project to `<slug>-db` (Supabase dashboard → Project Settings → General — the Supabase MCP has no rename tool, so if no API path works, hand Tony the exact click path and treat the phase as incomplete until he confirms). Never leave an auto-generated name in place.
 4. **Monorepo / Electron only:** the auto-pull lands at the repo root, so re-pull to the app-scoped path: `npx vercel env pull apps/<app>/.env.local` (Project Knight uses `apps/desktop/.env.local`).
 5. Confirm `.env.local` is non-empty (~17 keys incl. `POSTGRES_URL` / `DATABASE_URL`) and gitignored. If the pull is empty or the resource didn't connect, STOP and tell Tony rather than continuing with a dead DB.
+6. **Supabase only: give the repo its own Supabase MCP connection in a checked-in `.mcp.json`.** Run this only after step 5 has confirmed the database is provisioned and connected; under step 2's terms-gate pause it waits for the retry. `--db neon` writes nothing, and neither does a run with no database. The server name `<server>` comes from the global rules loaded in this session (the MCP their Supabase section names for new databases), never from this file. If the session has no rules naming one, stop and ask Tony; never guess a name. The entry is exactly the one below (2-space indent, trailing newline). It carries no headers, token, env or project ref: the server signs in by OAuth, and that sign-in fixes which Supabase organization it reaches. A token never goes in this file.
+
+   ```json
+   {
+     "mcpServers": {
+       "<server>": {
+         "type": "http",
+         "url": "https://mcp.supabase.com/mcp"
+       }
+     }
+   }
+   ```
+
+   Never clobber: a `--promote`d dir or a scaffolder may already hold a `.mcp.json`. In the repo root, preview first, then write:
+
+   ```bash
+   python3 - "<server>" preview <<'PY'
+   import difflib, json, os, sys
+   server, mode = sys.argv[1], sys.argv[2]
+   want = {"type": "http", "url": "https://mcp.supabase.com/mcp"}
+   old, data = "", {}
+   if os.path.exists(".mcp.json"):
+       old = open(".mcp.json").read()
+       try:
+           data = json.loads(old)
+       except ValueError:
+           data = None
+       if not isinstance(data, dict) or not isinstance(data.get("mcpServers", {}), dict):
+           print("STOP: .mcp.json is not a JSON object with an mcpServers object"); sys.exit(3)
+       have = data.get("mcpServers", {}).get(server)
+       if have == want:
+           print("PRESENT: already present, nothing to write"); sys.exit(0)
+       if have is not None:
+           print("STOP: " + server + " differs\n  have: " + json.dumps(have) + "\n  want: " + json.dumps(want)); sys.exit(4)
+   data.setdefault("mcpServers", {})[server] = want
+   new = json.dumps(data, indent=2) + "\n"
+   if mode == "write":
+       open(".mcp.json", "w").write(new); print("WROTE .mcp.json")
+   else:
+       print("MERGE" if old else "CREATE")
+       sys.stdout.writelines(difflib.unified_diff(old.splitlines(True), new.splitlines(True), ".mcp.json", ".mcp.json (proposed)"))
+   PY
+   ```
+
+   - `CREATE` (no file): run the same line with `write` in place of `preview`.
+   - `MERGE` (a file without `<server>`): the diff adds the one entry and keeps every other key and server unchanged. Show Tony the diff, then run it with `write`.
+   - `PRESENT` (the same `<server>`, type and url): leave the file; the summary reports "already present".
+   - `STOP` (exit 3, the file does not parse as a JSON object; exit 4, `<server>` holds something different): write nothing, show Tony the file or both entries, and ask.
+
+   The file holds no secret and is never gitignored. It stays untracked until Phase 5's guarded commit picks it up with everything else; Phase 5 step 1 checks it.
 
 ## Phase 5 — Kit check and the one push
 
@@ -226,6 +281,14 @@ push carries the finished first day.
    ```
 
    The first three are yes/no. The fourth is the canary: the line it quotes from `AGENTS.md` must be the file's first line of content, which is line 1 of `AGENTS.md`, or, where the scaffolder left a framework block on line 1, the block's first prose line (the HTML comment marker `<!-- BEGIN:nextjs-agent-rules -->` is not content and a model will not quote it; verified 2026-09-04: a Next.js render answered "This is NOT the Next.js you know…"). The answer may also quote the stub's own `@AGENTS.md` line first; that is the mechanism, not a mismatch. A model saying "yes, I have it" is not evidence; only the quoted line is. Any line that fails is a failed baseline: report it exactly like a failed deploy, fix the file (case in the git index; a stub that is not `@AGENTS.md` goes through Phase 1 step 3's merge rule, never a bare overwrite; a symlink becomes a real file), rerun, and do not push until all four pass. Every fix is a working-tree edit; step 2's commit carries it, so it lands before the push.
+
+   When Phase 4 step 6 wrote `.mcp.json` (or found it already present), the check has a fifth yes/no line: `.mcp.json` parses, names `<server>`, and is not ignored. For the ignore half, `git check-ignore --no-index .mcp.json` must print nothing and exit 1 (exit 1 with no output IS the pass here, while exit 0 printing the path is the failure):
+
+   ```bash
+   python3 -c 'import json,sys; sys.exit(0 if sys.argv[1] in json.load(open(".mcp.json"))["mcpServers"] else 1)' "<server>" && { git check-ignore --no-index .mcp.json; [ $? -eq 1 ]; } && echo ".mcp.json parses, names <server>, not ignored"
+   ```
+
+   A failure is a failed baseline like the other four: a bad file goes back through Phase 4 step 6, an ignore hit is fixed in `.gitignore`, and nothing is pushed until all five pass.
 
 2. **The guarded commit and the one push.** In the new repo's root, read `git status --porcelain`. If it prints anything, first read the list: a line naming `.env.local`, any `.env*` other than `.env.example`, `.vercel/`, or a key or certificate file is a STOP, never a commit (the ignore set the scaffolder and Phase 3 step 2 built has a hole; fix `.gitignore` and rerun). Otherwise stage, commit, and push as one command line that guards the ignore set (each guard applies only when the file exists, so a library or script repo with no `.env*` pattern and no `.env.local` passes) and reports its own result: `{ [ ! -e .env.local ] || git check-ignore -q .env.local; } && { [ ! -e .vercel ] || git check-ignore -q .vercel; } && git add -A && git commit -m "sunrise: post-link .gitignore re-assert and kit edits" && git push -u origin main && echo PREFLIGHT PUSHED || echo PREFLIGHT FAILED`. When the porcelain is already empty (nothing left to commit), the line is the push alone: `git push -u origin main && echo PREFLIGHT PUSHED || echo PREFLIGHT FAILED`. The `-u` is needed: Phase 2 created `origin` without pushing, so `main` has no upstream until this push sets it. The pass test is the push, not a clean tree: `PREFLIGHT PUSHED` printed, `git status -sb` shows `main...origin/main` with no `[ahead N]`, and `git status --porcelain` is empty (a commit that landed while the push was rejected, by a PR-only ruleset, an auth failure, or a missing remote, leaves the tree clean and the remote empty). `PREFLIGHT FAILED`, a missing upstream, an `[ahead N]`, or anything still dirty is a STOP: report the exact line and do not print the summary. Under `--no-github` there is no remote: run the same line without the push, `{ [ ! -e .env.local ] || git check-ignore -q .env.local; } && { [ ! -e .vercel ] || git check-ignore -q .vercel; } && git add -A && git commit -m "sunrise: post-link .gitignore re-assert and kit edits" && echo PREFLIGHT COMMITTED || echo PREFLIGHT FAILED` (nothing to run when the porcelain is already empty), the pass test is `PREFLIGHT COMMITTED` (or the already-empty porcelain) plus an empty porcelain, and Phase 7's Repo line says "(git init, local only)" instead of "(git init, pushed once)". This push creates `main` on a repo nobody else has touched; it is the one push Tony's ruling allows, not a precedent. Only after this passes may Phase 7's summary print "(git init, pushed once)".
 
@@ -255,14 +318,14 @@ appends land below them. Sunrise owns only the sourced file.
 ## Phase 7 — Closeout (the certificate of occupancy)
 
 Phase 5 has passed: the tree is committed, `main` is pushed once, and the kit
-check is 4/4. Nothing in this phase pushes; a fix it finds follows Phase 5 step 3.
+check is 4/4 (5/5 with `.mcp.json`). Nothing in this phase pushes; a fix it finds follows Phase 5 step 3.
 
 1. **Prove it's live — verify the CLEAN production alias, not the deploy-hash URL.** New Vercel projects ship with Deployment Protection ON, so the deploy-hash URL `vercel --prod` prints (`<project>-<hash>-<team>.vercel.app`) and the team alias both return **401** — that's expected protection, NOT a failed deploy. The clean production alias `https://<project>.vercel.app` returns **200**. So: confirm the auto-deploy Phase 5's push triggered through the git connection (or, if none started, `npx vercel --prod` from the clean tree, which is exactly the pushed commit), then `curl -sI https://<project>.vercel.app` and treat **200 on the clean alias** as green; treat 401 on hash/team URLs as expected. If the clean alias isn't reserved, derive the prod alias from `npx vercel ls <project> --prod` / `npx vercel inspect` instead of curling the deploy output. For an Electron env-plane, "live" = the no-op build succeeded. If `--no-vercel`, skip; the green bar is the local scaffold running. A failed deploy is a failed baseline: its fix goes on a branch per Phase 5 step 3, never to `main`, and the run stops and reports instead of printing the summary.
 2. **Print the summary + revisit recipe:**
 
    ```
    SUNRISE COMPLETE — <project>     "<Tony's one-line>"
-     Repo     -> ~/Developer/<Name> (git init, pushed once); kit check 4/4
+     Repo     -> ~/Developer/<Name> (git init, pushed once); kit check 4/4 (or 5/5)
      Docs     -> adopted: <each moved doc's new path; "already adopted" for docs an
                  earlier run moved; or "nothing staged">
      GitHub   -> tiny-tunnel-dot/<repo> (private)
@@ -270,6 +333,7 @@ check is 4/4. Nothing in this phase pushes; a fix it finds follows Phase 5 step 
                  (already a member); or FAILED: <error>
      Vercel   -> linked, auto-deploys on; live: <url> (200)
      Database -> <provider> via Vercel Marketplace; .env.local pulled
+     Tools    -> .mcp.json: <server> (or "already present"; or none)
      Memory   -> project_<slug_>.md created + indexed
      Shortcut -> `<shortcut>` -> ~/Developer/<Name>
 
@@ -277,6 +341,10 @@ check is 4/4. Nothing in this phase pushes; a fix it finds follows Phase 5 step 
    type `<shortcut>` and say "continue on <project>". AGENTS.md loads through
    the CLAUDE.md stub. Every change from here goes on a branch and through a PR.
    ```
+
+   Only when Phase 4 step 6 wrote `.mcp.json`, add one sentence to the "To start
+   building" text: the first Claude Code session in the repo asks to approve
+   `<server>` from `.mcp.json`; approve it.
 
    The `source ~/.zshrc` line is not optional boilerplate — the new alias does
    not exist in any shell that was already open, so without it the shortcut
