@@ -1,6 +1,7 @@
 ---
 name: precon
 description: The pre-construction meeting — harvest a free-flowing idea discussion into a fixed-format scope doc that /blueprint can later consume. STRICTLY user-invoked, only when Tony types /precon; never auto-invoke, suggest-invoke, or trigger from conversation shape, no matter how idea-like the discussion looks.
+disable-model-invocation: true
 ---
 
 # Precon
