@@ -23,7 +23,7 @@ Defaults. Edit a line here to change a default for good.
 
 | Dragon | Default | Call |
 |---|---|---|
-| Builder | Opus 5.5, medium | Agent tool, `model: opus`, `effort: medium`, in the background, in its own git worktree |
+| Builder | Opus 5.6, medium | Agent tool, `model: opus`, `effort: medium`, in the background, in its own git worktree |
 | Reviewer | Gemini Neon, medium | `mcp__antigravity__ask_gemini`, `model: gemini-4-neon-medium`, `mode: plan`, `cwd` the review copy, no `conversation_id`, `skip_permissions` left off |
 
 Run the defaults without asking which models to use. The user changes a default
@@ -264,3 +264,7 @@ Waiting on you: <PR, merge, rulings>
 - **Check where a browser tool writes before you run it.** Screenshots and browser
   logs go to scratch, never a repo checkout; the Playwright MCP writes into the
   session's working folder.
+- **`opus` is an alias; Claude Code picks the version behind it.** Claude Code 2.1.354
+  runs Opus 5.6 for `model: opus`; 2.1.353 ran Opus 5.5 (both checked 2026-12-21
+  against the model id the API recorded). The Agent tool takes no version, so on an
+  older Claude Code the builder is the older Opus, whatever the table says.
