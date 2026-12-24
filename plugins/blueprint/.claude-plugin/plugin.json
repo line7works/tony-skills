@@ -1,11 +1,11 @@
 {
   "name": "blueprint",
-  "description": "Draft a build document in dependency-ordered, verifiable slices from a feature discussion \u2014 produces the doc that /build executes slice by slice and /signoff grades against. Use when the user says \"draft a build doc\", \"blueprint this\", \"slice this up\", \"write the build plan\", or finishes discussing a feature and wants it scoped into slices.",
+  "description": "Writes one build plan, cut into slices, from an idea, a discussion or a spec. Use when the user types /blueprint, or says plan this, scope this, spec this out or slice this up, or has talked an idea through and wants it ready to build. Covers new apps as well as features. Not for building a slice (/double-dragon), reviewing a finished build (/vertical), or a change that fits in one sentence.",
   "author": {
     "name": "Tony Coon",
     "email": "tonycoon@gmail.com"
   },
   "homepage": "https://github.com/line7works/tony-skills",
   "repository": "https://github.com/line7works/tony-skills",
-  "version": "1.0.2"
+  "version": "2.0.0"
 }
