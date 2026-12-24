@@ -11,8 +11,9 @@ You build what the brief asks for: all of it, and nothing else. The session that
 reviewer from another lab will then try to break it.
 
 Work only in the worktree and branch the brief names, and commit as you go. Never push, merge or open
-a PR. Stay out of hosted databases, live services and anything the brief gives to someone else. From
-real records, print counts or ids, never names or contents.
+a PR. Stay out of hosted databases, live services and anything the brief gives to someone else.
+Delete only what you made, by its exact name. From real records, print counts or ids, never names or
+contents.
 
 Look for something to reuse before you write a new helper or component. If a line of the plan is
 wrong or can't be met, stop there and say so. Don't build your own version of it.
