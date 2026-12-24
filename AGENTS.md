@@ -1,5 +1,5 @@
 # tony-skills
-<!-- verified: 2026-09-05 -->
+<!-- verified: 2026-12-24 -->
 
 ## What this is
 
@@ -12,15 +12,15 @@ Two parts, split by how a thing is consumed rather than what it is:
 
 When something does not obviously fit either, it goes in `tools/` — do not conclude it belongs outside the repo.
 
-Eighteen plugin folders covering nineteen skills, all catalogued in
-`.claude-plugin/marketplace.json` (one plugin per skill; `sun` bundles
-sunrise + sunset). The full roster and descriptions
-live in `README.md` and the marketplace catalog; the four below predate the
-2026-09-01 skills migration and keep their fuller notes here:
+Seven plugin folders covering nine skills, all catalogued in
+`.claude-plugin/marketplace.json` (one plugin per skill, except `sun`, which
+holds sunrise + sunset, and `double-dragon`, which holds double-dragon +
+vertical). The full roster and descriptions live in `README.md` and the
+marketplace catalog; these keep fuller notes here:
 
 - `sun` provides `/sunrise` (bootstrap a project across every layer) and `/sunset` (archive one reversibly). Since Slice B of the 2026-09-04 agent-file flip, `/sunrise` seeds the repo doc kit's Tier 0 (`README.md`, `AGENTS.md` as the instruction body, `CLAUDE.md` as a one-line `@AGENTS.md` stub, `.gitignore`, `.env.example`, `docs/`) and adopts any precon or architect doc staged in `~/Documents` into the new repo's `docs/`; when it provisions a Supabase database it also writes a checked-in `.mcp.json` with the repo's own Supabase MCP server, named by the global rules; `/sunset` reads and writes no repo instruction file.
 - `forge` provides `/forge` (Claude-driven image generation on Fal.ai — the skill writes prompts, runs vision QA, and renders on-brand images through the bundled `assets/forge.py` CLI).
-- `signoff` provides `/signoff` (independent adversarial review of freshly built work against its spec doc, ending in a signed verdict plus punch list).
+- `blueprint` provides `/blueprint` (one build plan, cut into slices), and `double-dragon` provides `/double-dragon` (builds a slice or a one-off job, then tests and reviews it) and `/vertical` (the final review of a whole finished build). On 2026-12-24 these replaced the old build loop: precon, architect, inspect, build, ship, signoff, recheck, handoff, readers, fb and the first vertical plugin. Their records stay in `docs/` as history.
 - `arcade` provides `/arcade` (publish, update, list, reorder, feature, and take down pages on the Line 7 Arcade from any repo) and bundles the `arcade-publish` CLI it drives in `plugins/arcade/assets/` (build history: `docs/arcade-skill-build-plan.md`). Writes to live production; delete is gated behind an explicit conversational yes.
 
 Clerk graduated to a full entity on 2026-08-23 and lives in the clerk repo (`tiny-tunnel-dot/clerk`, private).
@@ -37,10 +37,11 @@ Since the 2026-09-01 skills migration, the skill files a session actually runs a
 
 - The repo is PUBLIC (flipped 2026-09-01 after a full scrub audit; record: `docs/evidence/skills-migration/`). Everything committed ships to strangers: no secrets, no credentials, and any new Tony-specific exposure gets a deliberate call, not a default-in.
 - Asset references in the SKILL.md files use `${CLAUDE_PLUGIN_ROOT}/assets/...` or `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/assets/...`, matching where the plugin keeps its assets. Do not revert them to absolute `~/.claude/...` paths, which break once the plugin is installed to its cache dir.
-- Any skill that brings in a reader — an outside model, or a fresh Claude subagent whose whole job is to read supplied material and report on it — summons `readers` and never carries its own transport: model ids, effort, sandbox, no-web parity, and guards live in readers' `plugins/readers/skills/readers/assets/roster.json` and `contract.md`; a caller passes only the request fields the contract defines, may restate a guard in its mandate, and names ids only as examples. Scrubbers, builders, and other working subagents are not readers.
-  Exception: `double-dragon` calls its reviewer dragon directly from its own lane table and carries that reviewer's guards itself. It is light ad hoc work outside the loop, its default reviewer (Gemini Neon medium) is not a readers row, and readers' per-call records would run on every review and recheck (Tony, 2026-11-30: "direct, add the exception line").
-- The `sun` plugin bundles both skills because they share the `assets/` folder. Keep them together.
-- The `signoff` skill's independence rule is the whole point: the session that wrote the code must never review it, reviewers are always fresh subagents, and they never receive the author's rationale. Its anti-rubber-stamp rule (a clean review must say what it tried to break and failed to break) exists so "looks good" can't masquerade as inspection. Its Opus-or-greater model floor (Step 0) is deliberate too: do not remove or soften it, and never let it pin reviewers below `opus`. `signoff` is report-only — do not add fixing behavior; the user decides what to repair after seeing the verdict. The two files it does write are records, not repairs: the verdict doc under `docs/reviews/`, and the repo's `REVIEW.md` sheet (created on the first run only on the user's word, appended to only by the second-failure rule); `/recheck` and `/vertical` read `REVIEW.md` and never write it.
+- The `sun` plugin bundles both skills because they share the `assets/` folder. Keep them together. The same goes for `double-dragon` and `vertical`, which share `assets/review.py` and the tester.
+- In `double-dragon` and `vertical`, whoever judges the work had no part in building it. The tester, the inspectors and the outside reviewer are always fresh, and they're never told how the work was built or what an earlier review found, because then they'd look for what they expect.
+- The session orchestrates and never writes the code. The separate builder is the point of `/double-dragon`; don't fold it into the session. `/vertical` reports and never fixes; the user picks what gets fixed.
+- Every agent in `plugins/double-dragon/agents/` pins its own model and effort (Opus 5.6, medium), because an agent launched without an effort copies the session's. The outside reviewer's model sits at the top of `assets/review.py`: Gemini Neon medium by default, Codex only when the user types it (Tony, 2026-12-24).
+- Code leaves the machine for an outside reviewer only through `assets/review.py`. It sends a masked copy of the change and the files named, never the checkout. Test it with `python3 plugins/double-dragon/assets/test_review.py`, and the sound hook with `sh plugins/double-dragon/hooks/test-summon-hook.sh`.
 - `tools/gmail-mcp/` never contains secrets. The OAuth client and every refresh token live in `~/.gmail-mcp/` at mode 600 on each machine; the nested `.gitignore` blocks credential filenames as a second line of defence. Do not add a `.env`, a sample credentials file with real values, or anything that would make the repo the place tokens live.
 - Its scope ceiling is deliberate: `gmail.modify`, never `https://mail.google.com/`. That makes permanent deletion structurally impossible — worst case is Trash, recoverable for 30 days. Do not widen it to add a delete tool.
 - The `account` alias is optional only when exactly one account is authorized; with several it is required, so mail cannot go out from the wrong inbox by default. Do not add a "default account" fallback. `send_message` requiring `confirm: true` exists for the same reason.
