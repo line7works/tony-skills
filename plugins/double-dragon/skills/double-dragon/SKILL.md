@@ -62,9 +62,9 @@ Settle anything the builder says it skipped or wasn't sure of.
 
 ## 4. Send the review
 
-Write `ask.md`: the goal, what must be true, what isn't in this piece, and anything you already know
-is open. Leave out how it was built and why, so the reviewer forms its own view. Then run this in the
-background:
+Write `ask.md`: the goal, what must be true, and what the user or the plan left out of this piece.
+Add no limits of your own, because the reviewer stays quiet about whatever you rule out. Leave out how
+it was built and why, so it forms its own view. Then run this in the background:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/assets/review.py" --repo <worktree> --base <commit> --ask <ask.md> \

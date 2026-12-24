@@ -26,7 +26,7 @@ import time
 from collections import Counter
 
 # Defaults. Edit a line here to change one for good.
-MODELS = {"gemini": "gemini-4-neon-medium", "codex": "gpt-6-astra"}
+MODELS = {"gemini": "gemini-4-neon-medium", "codex": "gpt-6.3-astra"}
 CODEX_EFFORT = "medium"
 LIMIT_SECONDS = 1500
 MAX_FILES, MAX_BYTES, MAX_ONE_FILE = 300, 6_000_000, 400_000
@@ -57,7 +57,7 @@ This folder is all you get:
 
 1. Read the code before you believe anything ask.md says about it.
 2. Take what ask.md says must be true, one line at a time: met, not met, or can't tell from here.
-   What it lists as not in this piece, or already known, is not a fault.
+   What it lists as not in this piece is not a fault.
 3. Try to break it the way real use would: nothing there yet, a lot there, the same action twice in
    a row, two people at once, someone without permission, data saved before this change, a step that
    fails halfway, an error nobody hears about, two places that can disagree about the same thing.
