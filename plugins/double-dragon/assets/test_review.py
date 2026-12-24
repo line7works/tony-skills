@@ -176,6 +176,19 @@ class ReviewTest(unittest.TestCase):
             self.assertNotIn(secret.lower(), out.lower().replace(self.tmp.lower(), ""))
         self.assertIn("LOOK AT THIS: key-like values in app.py", out)
 
+    def test_a_secret_with_no_quotes_is_masked(self):
+        self.put("deploy.yml", "env:\n  DB_PASSWORD: plainvalue123\n  REGION: us-west-2-longname\n")
+        self.put("run.sh", "export API_TOKEN=plainvalue456\nMAX_KEY=$OTHER_VALUE_99\n")
+        self.put("app.py", "print('two')\n")
+        self.commit("change")
+        code, out, folder = self.review()
+        self.assertEqual(code, 0, out)
+        sent = self.everything(folder)
+        self.assertNotIn("plainvalue", "\n".join(sent.values()))
+        self.assertIn("REGION: us-west-2-longname", sent["files/deploy.yml"])
+        self.assertIn("MAX_KEY=$OTHER_VALUE_99", sent["files/run.sh"])
+        self.assertIn("+  DB_PASSWORD: MASKED_KEY_", sent["change.diff"])
+
     def test_same_value_same_stand_in(self):
         self.put("app.py", "a = 'pat@mailhost.io'\nb = 'sam@mailhost.io'\nc = 'pat@mailhost.io'\n")
         _, _, folder = self.review()
@@ -216,6 +229,45 @@ class ReviewTest(unittest.TestCase):
         code, out, folder = self.review(replies=("Read change.diff\nVERDICT: CLEAN",))
         self.assertEqual(code, 0, out)
         self.assertIn("-old = 1", self.everything(folder)["change.diff"])
+
+    def test_a_deleted_or_renamed_secret_file_stays_out_of_the_diff(self):
+        self.put(".env", "DB_PASS=plainvalue1\n")
+        self.put("server.key", "plainvalue2\nsecond line\nthird line\n")
+        self.put("notes.txt", "plainvalue3\nsecond line\nthird line\n")
+        self.put("yarn.lock", "plainvalue4\n")
+        self.base = self.commit("oops")
+        self.git("rm", "-q", ".env", "yarn.lock")
+        self.git("mv", "server.key", "settings.txt")
+        self.git("mv", "notes.txt", ".env.local")
+        self.put("app.py", "print('two')\n")
+        self.commit("clean up")
+        code, out, folder = self.review()
+        self.assertEqual(code, 0, out)
+        blob = "\n".join(self.everything(folder).values())
+        self.assertIn("+print('two')", blob)
+        self.assertNotIn("plainvalue", blob)
+        for name in (".env (may hold secrets)", "settings.txt (may hold secrets)",
+                     ".env.local (may hold secrets)", "yarn.lock (generated)"):
+            self.assertIn(name, out)
+
+    def test_another_repo_inside_this_one_is_left_out(self):
+        inner = os.path.join(self.repo, "worktrees", "other")
+        os.makedirs(inner)
+        subprocess.run(["git", "init", "-q", inner], check=True)
+        with open(os.path.join(inner, "theirs.py"), "w") as f:
+            f.write("not = 'yours'\n")
+        self.put("app.py", "print('two')\n")
+        code, out, folder = self.review()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(sorted(self.everything(folder)), ["ask.md", "change.diff", "files/app.py"])
+        self.assertIn("worktrees/other/ (another repo)", out)
+
+    def test_a_whole_folder_even_with_a_file_missing(self):
+        os.remove(os.path.join(self.repo, "gone.py"))
+        code, out, folder = self.run_script("--repo", self.repo, "--files", ".", "--ask",
+                                            os.path.join(self.tmp, "ask.md"))
+        self.assertEqual(code, 0, out)
+        self.assertEqual(sorted(self.everything(folder)), ["ask.md", "files/app.py", "files/lib.py"])
 
     def test_base_that_has_moved_on(self):
         self.git("checkout", "-q", "-b", "work")

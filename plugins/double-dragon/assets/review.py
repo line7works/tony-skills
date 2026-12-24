@@ -98,6 +98,13 @@ def matches(path, patterns):
     return any(fnmatch.fnmatch(name, p) for p in patterns)
 
 
+def barred(path):
+    """Why a file stays out by its name alone, or nothing."""
+    if matches(path, SECRET_FILES) and not matches(path, SAFE_FILES):
+        return "may hold secrets"
+    return "generated" if matches(path, GENERATED) else ""
+
+
 class Mask:
     """Swaps private details for stand-ins, the same stand-in every time."""
 
@@ -118,6 +125,9 @@ class Mask:
         r"(?<=://)(?!postgres:postgres@)[^/\s:@\"']+:[^/\s:@\"']+(?=@)",
         r"(?i)(?:password|passwd|secret|token|api[_-]?key)[\"']?\s*[:=]\s*[\"']"
         r"(?P<v>(?=[^\"'\s]*\d)(?=[^\"'\s]*[A-Za-z])(?!MASKED_KEY_)[^\"'\s]{12,})[\"']",
+        # The same with no quotes, the way settings files and shell scripts write it: API_TOKEN=abc123
+        r"(?m)^[-+ \t]*(?:export[ \t]+)?[A-Z0-9_]*(?:PASS|PASSWORD|SECRET|TOKEN|KEY)[ \t]*[:=][ \t]*"
+        r"(?P<v>(?=\S*\d)(?=\S*[A-Za-z])(?!MASKED_KEY_)[^\"'\s$(){}\[\]<>]{12,})[ \t]*$",
     )]
     EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
     NOT_EMAIL = re.compile(
@@ -172,11 +182,11 @@ class Copy:
     """The folder that gets sent: ask.md, change.diff, and files/."""
 
     def __init__(self, repo, hide):
+        self.repo, self.mask = repo, Mask(repo, hide)
         # A path with no account name in it, because the reviewer is told the path.
         self.work = os.path.realpath(tempfile.mkdtemp(prefix="review-", dir="/tmp"))
         self.folder = os.path.join(self.work, "change")
         os.makedirs(self.folder)
-        self.repo, self.mask = repo, Mask(repo, hide)
         self.changed, self.context, self.left_out, self.raw = [], [], [], []
         self.bytes, self.has_diff = 0, False
 
@@ -191,12 +201,11 @@ class Copy:
 
     def add(self, rel, source, group, named=False):
         """Copy one file in, masked. Say why when it stays out."""
-        if matches(rel, SECRET_FILES) and not matches(rel, SAFE_FILES):
-            return self.left_out.append((rel, "may hold secrets"))
+        why = barred(rel)
+        if why and not (named and why == "generated"):
+            return self.left_out.append((rel, why))
         if os.path.islink(source):
             return self.left_out.append((rel, "a link"))
-        if not named and matches(rel, GENERATED):
-            return self.left_out.append((rel, "generated"))
         with open(source, "rb") as f:
             data = f.read()
         if b"\0" in data[:8192]:
@@ -205,6 +214,7 @@ class Copy:
             dest = os.path.join(self.folder, "files", self.mask.text(rel))
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             shutil.copyfile(source, dest)
+            self.bytes += len(data)
             self.raw.append(rel)
             return group.append(os.path.relpath(dest, os.path.join(self.folder, "files")))
         if len(data) > MAX_ONE_FILE and not named:
@@ -217,21 +227,31 @@ class Copy:
         start = git(self.repo, "merge-base", base, "HEAD").strip()
         status = git(root, "diff", "--name-status", "-z", "-M", start).split("\0")
         new = [p for p in git(root, "ls-files", "--others", "--exclude-standard", "-z").split("\0") if p]
-        paths, i = [], 0
+        paths, gone, moved, i = [], [], {}, 0
         while i < len(status) - 1:
             kind = status[i][:1]
             step = 3 if kind in "RC" else 2
-            if kind != "D":
-                paths.append(status[i + step - 1])
+            now = status[i + step - 1]
+            (gone if kind == "D" else paths).append(now)
+            if kind == "R":
+                moved[now] = status[i + 1]
             i += step
         if not paths and not new and i == 0:
             stop("Nothing changed since %s. Nothing was sent." % base)
         for rel in paths + new:
-            if os.path.isfile(os.path.join(root, rel)) or os.path.islink(os.path.join(root, rel)):
-                self.add(rel, os.path.join(root, rel), self.changed)
-        skip = [":(top,exclude,literal)" + rel for rel, _ in self.left_out]
-        diff = git(root, "diff", "--no-color", "--no-ext-diff", "-M", start, "--", ":(top)", *skip)
+            source, was = os.path.join(root, rel), barred(moved.get(rel, ""))
+            if rel.endswith("/"):
+                self.left_out.append((rel, "another repo"))
+            elif was == "may hold secrets":
+                self.left_out.append((rel, was))
+            elif os.path.isfile(source) or os.path.islink(source):
+                self.add(rel, source, self.changed)
+        # The diff still shows what a deleted file held, and a moved one under its old name, so both
+        # follow the same rules.
+        self.left_out += [(rel, barred(rel)) for rel in gone if barred(rel)]
         out = {rel for rel, _ in self.left_out}
+        skip = [":(top,exclude,literal)" + rel for rel in sorted(out | {moved[r] for r in out if r in moved})]
+        diff = git(root, "diff", "--no-color", "--no-ext-diff", "-M", start, "--", ":(top)", *skip)
         for rel in new:
             if rel not in out:
                 diff += git(root, "diff", "--no-color", "--no-ext-diff", "--no-index", "--",
@@ -246,13 +266,13 @@ class Copy:
             full = os.path.normpath(full)
             if not os.path.exists(full):
                 stop("No such file: %s. Nothing was sent." % path)
-            inside = os.path.realpath(full).startswith(os.path.realpath(root) + os.sep)
+            inside = (os.path.realpath(full) + os.sep).startswith(os.path.realpath(root) + os.sep)
             if os.path.isdir(full):
                 listed = git(root, "ls-files", "-z", "--", full).split("\0") if inside else []
                 if not any(listed):
                     stop("%s holds no files git tracks. Name files instead. Nothing was sent." % path)
                 for rel in filter(None, listed):
-                    if rel not in self.changed + self.context:
+                    if rel not in self.changed + self.context and os.path.lexists(os.path.join(root, rel)):
                         self.add(rel, os.path.join(root, rel), group)
                 continue
             rel = os.path.relpath(os.path.realpath(full), os.path.realpath(root)) if inside \
