@@ -395,15 +395,20 @@ def main():
         with open(a.hide, encoding="utf-8") as f:
             hide = [line.strip() for line in f if line.strip()]
     copy = Copy(a.repo, hide)
-    with open(a.ask, encoding="utf-8") as f:
-        copy.write("ask.md", copy.mask.text(f.read()))
-    if a.base:
-        copy.add_changes(a.base)
-    else:
-        copy.add_named(a.files, copy.changed)
-    sheet = os.path.join(git(a.repo, "rev-parse", "--show-toplevel").strip(), "REVIEW.md")
-    copy.add_named(a.context + ([sheet] if os.path.isfile(sheet) else []), copy.context)
-    notes = copy.finish()
+    try:
+        with open(a.ask, encoding="utf-8") as f:
+            copy.write("ask.md", copy.mask.text(f.read()))
+        if a.base:
+            copy.add_changes(a.base)
+        else:
+            copy.add_named(a.files, copy.changed)
+        sheet = os.path.join(git(a.repo, "rev-parse", "--show-toplevel").strip(), "REVIEW.md")
+        copy.add_named(a.context + ([sheet] if os.path.isfile(sheet) else []), copy.context)
+        notes = copy.finish()
+    except BaseException:
+        # Nothing went out, so don't leave a copy of someone's code lying in /tmp.
+        shutil.rmtree(copy.work, ignore_errors=True)
+        raise
     if a.prepare:
         print("\n".join(notes))
         return print("Ready, not sent: %s\nSend it with --send %s" % (copy.folder, copy.work))

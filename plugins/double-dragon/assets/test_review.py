@@ -4,6 +4,7 @@ Fake reviewer commands stand in for agy and codex, so nothing leaves the machine
 detail below is made up.
 """
 import getpass
+import glob
 import json
 import os
 import re
@@ -85,6 +86,8 @@ class ReviewTest(unittest.TestCase):
         found = re.search(r"(?:Sent|not sent): (\S+)", out)
         if found:
             self.addCleanup(shutil.rmtree, os.path.dirname(found.group(1)), True)
+        for kept in re.findall(r"--send (/\S+?)[,.]?(?:\s|$)", out):
+            self.addCleanup(shutil.rmtree, kept, True)
         return done.returncode, out, found.group(1) if found else None
 
     def review(self, *extra, **kw):
@@ -273,6 +276,18 @@ class ReviewTest(unittest.TestCase):
             self.assertEqual(code, 2, out)
             self.assertIn("Nothing was sent", out)
         self.assertEqual(self.calls(), [])
+
+    def test_a_refused_send_leaves_no_copy_behind(self):
+        mark = "only-in-%s" % os.path.basename(self.tmp)
+        self.put("../ask.md", "Must be true: %s\n" % mark)
+        code, out, _ = self.review()
+        self.assertEqual(code, 2, out)
+        left = []
+        for ask in glob.glob("/tmp/review-*/change/ask.md"):
+            with open(ask, encoding="utf-8", errors="replace") as f:
+                if mark in f.read():
+                    left.append(ask)
+        self.assertEqual(left, [])
 
 
 if __name__ == "__main__":
