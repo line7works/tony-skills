@@ -1,459 +1,160 @@
 ---
 name: sunrise
 description: >-
-  Bootstrap a new project across every layer. Use to start, spin up, kick off,
-  bootstrap, scaffold, formalize, or "sunrise" a project. Never clobbers what
-  exists; the inverse of the sunset skill. Always previews every change and
-  asks what the project is before executing. Creates a local repo and kit.
-  Adopts a /blueprint plan saved in ~/Documents, pushes new private GitHub repo
-  once, links Vercel auto-deploys, provisions Supabase or Neon, and creates
-  the memory record. The repo is scaffolded under ~/Developer by archetype
-  with the repo doc kit's Tier 0; the database comes through the Vercel
-  Marketplace with its env wired.
-  Ends by deploying once to a live URL at a verified green baseline and
-  generating a copy-paste handoff prompt that tells a browser/app LLM the
-  project is now active.
+  Starts a new project everywhere it needs to live, in one go: local repo with its starter files, private
+  GitHub repo, Vercel, database, memory note and terminal shortcut, and finishes with it live. Use when the
+  user types /sunrise, or wants to start, spin up, kick off, bootstrap, scaffold or formalize a project, or
+  to turn an idea or a prototype folder into a real one. Shows a preview first and waits for a go. Not for
+  planning what to build (/blueprint) or archiving a project (/sunset).
+argument-hint: "<name> [what it is] [--dry-run]"
 ---
 
-# Sunrise a project
-
-Break ground on a new project cleanly and completely. Sunrising means Tony has
-taken an idea past the "let's make this real" line and wants the full scaffold
-stood up across every layer at once, wired together, and proven live. Nothing
-is left half-built: the run ends only when the repo is pushed, the deploy is
-green, and the project is on the active rolls in memory.
-
-This is the inverse of `sunset`, but it is **not** a pure mirror:
-
-- **Creation is conditional, teardown is uniform.** Sunset shuts down all layers
-  the same way every time. Sunrise only hooks up the layers the archetype needs
-  (a library gets no database; an Electron app is not web-hosted). See the
-  archetype matrix below.
-- **It must end verified-live, not just created.** Sunset ends reversible;
-  sunrise ends proven. The push succeeded, the deploy returns 200, and
-  `vercel env pull` returns the keys.
-
-## Invocation
-
-- `/sunrise <name>` — full sunrise (repo + GitHub + Vercel + database + memory).
-- `/sunrise <name> --dry-run` — run Phase 0 only (resolve + preview), then stop.
-- `/sunrise <name> --type <archetype>` — preset the archetype, skip the type prompt.
-- `/sunrise <name> --promote <path>` — adopt an existing local prototype dir instead of scaffolding from zero.
-- `/sunrise <name> --public` — make the GitHub repo public (default is private).
-- `/sunrise <name> --db <supabase|neon>` — pick the database provider (default supabase).
-- `/sunrise <name> --no-db` — skip the database layer.
-- `/sunrise <name> --no-vercel` — skip the Vercel layer.
-- `/sunrise <name> --no-github` — local + memory only.
-
-If no project name is given, ask for one. If no archetype is given, ask (default: web app, single).
-
-## Archetype decides which layers fire
-
-The "what type of repo" answer drives the rest. Only hook up the utilities the
-building actually needs.
-
-| Archetype | Vercel | Database | npm publish | Scaffolder (default, overridable) |
-|---|---|---|---|---|
-| **1. Web app (single)** | host | optional (default on) | no | `npx create-next-app@latest` |
-| **2. Monorepo** | per-app | optional (default on) | maybe | npm workspaces (`packages/*` + `apps/*`); or `create-turbo` |
-| **3. Static / content** | static host | off | no | `npm create astro@latest`; or single-file `index.html` |
-| **4. Desktop / Electron** | env-plane only* | usually (default on) | no | electron-vite; Vercel is a no-op build |
-| **5. Library / package** | none | none | yes | `npm init` + tsup/tsconfig |
-| **6. Script / CLI / Python** | none | optional (default off) | maybe | `npm init` (Node) or `uv`/venv + pyproject (Python) |
-
-\* **Electron env-plane:** per Project Knight's ADR 002, an Electron app still
-gets a Vercel project, but only as the Neon/Supabase **management plane** — a
-no-op build whose job is to hold the DB integration and feed `vercel env pull`.
-Add a placeholder `public/index.html` + minimal `vercel.json` so the build
-succeeds. There is no website.
-
-`--db` / `--no-db` / `--no-vercel` override the archetype defaults.
-
-## Core principles
-
-- **Never clobber.** If anything already exists at any layer in Phase 0, STOP and surface it. Offer to adopt it (`--promote`), never overwrite. This is the mirror of sunset's "never delete."
-- **Preview before executing.** Always show the full "what will be created and where" table and wait for an explicit "go."
-- **Ask what it is.** Always prompt Tony for a one-line "what is this / what are you building" and use his words in `AGENTS.md`, the memory note, and the handoff prompt. (Mirror of sunset's "ask the reason.")
-- **Layers are conditional on the archetype.** Don't run a gas line to a tool shed. Gate Vercel and the database per the matrix.
-- **Get to green.** Don't hand back a half-wired skeleton. End on a verified push + a **200 on the clean `<project>.vercel.app` alias** + a populated `.env.local`.
-- **One push.** Sunrise makes exactly one push: Phase 5's, which creates the repo's `main` on GitHub (Tony's ruling, 2026-12-11). Every tracked-file edit and the kit check land before it. Every later change goes on a branch, then a PR, then a merge from the terminal, under the normal git gates: no push, PR or merge without Tony's word.
-- **Wire the cross-links from birth.** The repo `AGENTS.md` (the instruction body every host reads; `CLAUDE.md` is its one-line `@AGENTS.md` stub) and the memory home note that points at it both exist on day one, so the boot path works immediately.
-- **Resumable.** If a run dies partway and is re-invoked, detect what already exists (Phase 0 collision check) and continue rather than double-create.
-- **Sunrise never writes to the vault.** Its only vault contact is reading two kit notes in Phase 1 step 3 (`repo-doc-kit.md` and `agents-md-best-practices.md`): from disk on the Studio, over the vault API elsewhere, as the global rules say for the machine named in `~/.config/agent-rules/machine`. It never creates `~/ObsidianVault` or anything under it.
-
----
-
-## Phase 0 — Resolve and preflight (always, even on --dry-run)
-
-0. **Play the sunrise cue** (cosmetic, non-blocking, best-effort): the first thing. The moment a sunrise begins, fire the sound and a compact one-line terminal stamp. Run both, ignore any failure, and never let this block or fail the flow:
-   - `afplay ${CLAUDE_PLUGIN_ROOT}/assets/rise.wav >/dev/null 2>&1 &`
-   - `python3 ${CLAUDE_PLUGIN_ROOT}/assets/sun_bar.py rise`
-   - Keep it to the **ONE-LINE** `sun_bar.py rise` output (gold→blue half-block bar, sun on the left, "☀ S U N R I S E"). Claude Code collapses taller output behind a "+N lines" fold and captures in-place ANSI animation as raw escape codes, so one line is the only reliable in-flow cue — do not attempt terminal motion. A richer browser animation exists (`open "file://${CLAUDE_PLUGIN_ROOT}/assets/sun.html#rise"`) but it pops a window, so use it only if Tony asks. If `afplay`/`python3` are unavailable, skip silently. (Assets are shared with `sunset`; do not rebuild them. The `${CLAUDE_PLUGIN_ROOT}/assets` form resolves to the plugin's bundled `assets/` at its install location.)
-
-1. **Gather the inputs.**
-   - **Name** (required). **Archetype** (the 6 above; default web app, single). **One-line "what is this."** **Visibility** (default private). **Database?** (archetype default; `--db`/`--no-db` override). **Promote an existing dir?** (`--promote <path>`).
-
-2. **Derive the four name variants and show them for confirmation.** Tony's local-dir casing is inconsistent (`Helix`, `PGL`, `belgariad-codex`), so always confirm.
-   - `<Name>` — repo + local dir under `~/Developer/` (spaces → hyphens; keep his casing).
-   - `<slug>` — kebab-case, lowercase (Vercel project name + frontmatter `name` + handoff).
-   - `<slug_>` — the slug with hyphens → underscores (memory filename only, matching existing `project_pour_guys_website.md` / `project_project_knight.md`).
-   - `<shortcut>` — the terminal shortcut he'll type to `cd` into the repo. **Propose a default, don't ask open-endedly:** the shortest unambiguous token from the name, 2–5 characters, lowercase, matching the existing set (`pk`, `haul`, `inky`, `pour`, `robo`, `dj`, `sit`). Show it with the other three and let him override. If he wants none, accept that and skip the shortcut everywhere below.
-
-3. **Collision check across all layers (never clobber).** Each must be clear, unless `--promote` points at it:
-   - Local: `ls -d ~/Developer/*<Name>* 2>/dev/null`
-   - GitHub: `gh repo view <owner>/<repo>` should 404 (`tiny-tunnel-dot` is the owner).
-   - Memory: `ls ~/.claude/projects/-Users-tonycoon/memory/project_<slug_>.md 2>/dev/null`
-   - Vercel: Vercel MCP `list_projects` (or `npx vercel project ls`) — `<slug>` must be free (that is the name Phase 3 links with; Phase 3's `--project <slug>` link under `--yes` attaches to an existing project of that name without asking, so an unchecked collision here silently adopts someone else's deployments and env).
-   - **Shortcut: `zsh -ic 'type -a <shortcut>' 2>/dev/null` must come back empty.** This is the one collision that bites silently — a token like `pr`, `gs`, or `ts` shadows a real binary and the breakage surfaces weeks later in an unrelated command. An existing alias, function, builtin, or anything on `PATH` all disqualify it. If taken, say what it collides with and propose the next candidate; never ship a shadowing shortcut.
-   - If any exists, STOP and tell Tony exactly what is already there. Offer to adopt it (treat as `--promote`) or pick a different name. Do not overwrite.
-
-4. **Tooling preflight.**
-   - `gh auth status` (expect logged in as `tiny-tunnel-dot`).
-   - `git config user.email` and `git config user.name` — both must be set, or the first commit is authorless. If either is empty, fail loud HERE (ask Tony to set them, or plan to pass `git -c user.email=… -c user.name=…` on the commit) rather than producing an authorless commit deep in the run.
-   - `npx vercel whoami` (expect logged in).
-   - If a database is in scope, confirm the Marketplace slug with `npx vercel integration discover supabase` (returns the slug Phase 4 uses). The first-time terms gate is handled in Phase 4 — don't guess.
-
-5. **Ask the one-line description.** Prompt: "One line: what is <project> / what are you building?" Wait for his answer.
-
-6. **Print the create preview and STOP for confirmation.** Show every concrete action, for example:
-
-   ```
-   SUNRISE PREVIEW — <project>     "<Tony's one-line>"
-   archetype: <archetype>   visibility: private   db: supabase (via Vercel)
-   names: dir/repo <Name>  ·  slug <slug>  ·  memory project_<slug_>.md  ·  shortcut <shortcut>
-   ──────────────────────────────────────────────────────────────────────
-   Repo     mkdir ~/Developer/<Name>; scaffold <scaffolder>; git init
-            seed Tier 0: README.md, AGENTS.md, CLAUDE.md, .gitignore,
-            .env.example, docs/.gitkeep
-   Plan     adopt: ~/Documents/<topic>-plan.md -> docs/plans/<YYYY-MM-DD>-<topic>.md
-            (one line per plan found by the Phase 1 step 5 lookup; where the
-            topic isn't <slug>, ask "is this one for <project>?";
-            "already in the repo: <path>"; or the single line "no plan found")
-   GitHub   create tiny-tunnel-dot/<repo> (private) + origin, no push yet;
-            ONE push of main after the kit check (Phase 5)
-   Invite   <collaborator login from the global rules> at <push | admin>
-   Vercel   link project <slug> (auto-connects GitHub repo; auto-deploys on)
-   Database vercel integration add supabase (auto-connect + auto-pull)
-            -> .env.local (POSTGRES_URL + keys, ~17 vars)
-   Tools    .mcp.json: <server> (Supabase database)
-            (or "none (no Supabase database)")
-   Memory   create project_<slug_>.md + MEMORY.md line
-   Shortcut append alias <shortcut> -> ~/Developer/<Name>
-            to ~/.config/zsh/project-shortcuts.zsh (name is free)
-   Verify   first deploy -> live URL, expect 200
-   Output   handoff prompt to paste into a browser/app LLM
-   ──────────────────────────────────────────────────────────────────────
-   Nothing existing is overwritten. Reply "go" to execute, or tell me what to change.
-   ```
-
-   The `Plan` line comes from running Phase 1 step 5's lookup here, read-only: list every
-   plan it finds and move nothing. The `Tools`
-   line names `<server>` by Phase 4 step 6's rule (from the global rules, never guessed; none
-   named means stop and ask before printing the preview); it reads `none (no Supabase database)`
-   under `--no-db`, `--db neon`, or an archetype whose database default is off. If `--dry-run`, stop here. Otherwise wait for an
-   explicit "go" before Phase 1.
-
----
-
-## Phase 1 — Local repo + scaffold (foundation and framing)
-
-Dependencies run forward here (you can't hook utilities before the framing is
-up), so the repo comes first.
-
-1. `mkdir -p ~/Developer/<Name>` (or adopt the `--promote` path in place).
-2. **Scaffold per archetype** using the matrix's default scaffolder (or Tony's override), non-interactively where possible. Two things current scaffolders do that you must expect:
-   - **They init git themselves.** `create-next-app` ignores `--no-git` (use `--disable-git`, or just let it init) and prints "Initialized a git repository." So the dir may already be a git repo — possibly with a scaffold commit — before step 4.
-   - **They pre-seed agent files.** `create-next-app` now ships its own `CLAUDE.md` (just `@AGENTS.md`) and `AGENTS.md` (with a `<!-- BEGIN:nextjs-agent-rules -->` block: "this is NOT the Next.js you know… read `node_modules/next/dist/docs/` before writing code"). Astro/Turbo may do the same. Do NOT blind-overwrite these — the "never clobber" rule applies.
-3. **Seed Tier 0 of the repo doc kit** (templates at the bottom), MERGING with anything the scaffolder already wrote. The seed set is the kit's Tier 0 table in `~/ObsidianVault/01-domain/repo-doc-kit.md`; what goes in the instruction body follows `~/ObsidianVault/01-domain/agents-md-best-practices.md` (the spec sheet). Six files, nothing more: a file that does not earn its keep is rent paid every session, and `REVIEW.md` in particular is never seeded (a repo gets one the second time the same kind of fault turns up in it).
-   - `AGENTS.md` — the instruction body, the one file every host reads (Claude Code, Codex, Cursor, Copilot). Shaped to the spec sheet's sections: commands, conventions, footguns, where to look, gates. If the scaffolder left an `AGENTS.md`, merge rather than overwrite: a framework block (`<!-- BEGIN:nextjs-agent-rules -->` … `<!-- END:nextjs-agent-rules -->`, or equivalent) stays at the top inside its markers, untouched, and the body goes below it so a future upgrade re-injects cleanly. It is real and load-bearing.
-   - `CLAUDE.md` — the stub: the line `@AGENTS.md`, then a `## Claude Code specific` section only when Claude-only lines follow it (skills, hooks, plan-mode requests, `.claude/`, `@DESIGN.md`). Sunrise seeds none, so the seeded file is literally one line. A real file, never a symlink. A scaffolder's `CLAUDE.md` that is already `@AGENTS.md` is kept as is. A `CLAUDE.md` that carries real content (a `--promote`d dir sunrised before the flip, with its body in `CLAUDE.md` and a "read CLAUDE.md" stub in `AGENTS.md`; a scaffolder that ships one) is merged, never clobbered and never left as a second body: lift its content into `AGENTS.md` below any framework block, folding it into the template's sections where a line fits and keeping the rest verbatim under its own heading; drop the old `AGENTS.md` stub text; then rewrite `CLAUDE.md` to the one-line stub (plus a `## Claude Code specific` section for any line that was Claude-only). Show the merged `AGENTS.md` before writing it; nothing from the old body is lost, only moved.
-   - `README.md` — name, one-liner, dev commands, links.
-   - `.gitignore` — archetype-appropriate. **Then append `!.env.example`** so the example env is actually tracked: scaffolder `.gitignore`s use `.env*`, which silently swallows `.env.example`. Verify after the commit: `.env.example` tracked, `.env.local` still ignored. Phase 3 step 2 re-asserts this negation after `vercel link`, which appends `.env*` below it; the two sites are one rule.
-   - `.env.example` — committed, keys present with no values.
-   - `docs/.gitkeep` — an empty file so git tracks the empty `docs/` folder; build plans land in `docs/plans/` and dated hand-offs in `docs/handoffs/`, each folder created by whatever writes there first (or by step 5 below).
-4. **Idempotent git init.** The scaffolder may have already `git init`'d (and committed), so: init only if not already a repo; ensure the default branch is `main`. Never assume a clean slate.
-5. **Adopt the plan.** With no repo yet, `/blueprint` saves its plan as `~/Documents/<topic>-plan.md`. Look for one:
-
-   ```bash
-   find ~/Documents -maxdepth 1 -iname '*-plan.md' -exec grep -HiE -m1 '^# .*build plan' {} +
-   ```
-
-   Each line it prints is a plan: its path, then its title. No output and no error text means there's none, whatever the exit code: print `no plan found` and continue. Any other `-plan.md` file in that folder is something else; leave it alone.
-
-   - **Destination:** `docs/plans/<YYYY-MM-DD>-<topic>.md`. The topic is the file name without `-plan`. The date is the first one in the title; if there's none, ask Tony.
-   - **Whose plan it is:** `/blueprint` picked the topic, so it may not match `<slug>`, and the plan may be for another project. A plan whose topic is `<slug>` moves on the preview's "go". Any other moves only when Tony says it's for this project, even if it's the only one found. If his "go" didn't say, ask again now.
-   - **Move it** (`mv`, not copy), creating `docs/plans/` on first use, never over a file already there. Record what moved; the Phase 7 summary names it.
-   - **Already in the repo:** after an interrupted run, or with `--promote`, `docs/plans/` may hold plans already. Report each as `already in the repo: <path>`, and still run the lookup.
-6. **First commit.** Stage everything (Tier 0, the scaffold, the adopted plan); commit. If there's nothing to commit because the scaffold already committed and nothing was adopted, that's fine — don't fail. This commit stays local; nothing is pushed until Phase 5.
-
-## Phase 2 — GitHub (the permit)  [skip if --no-github]
-
-Create the remote and link it, without pushing. The one push waits for Phase 5,
-after every tracked-file edit and the kit check have landed.
-
-1. `gh repo create tiny-tunnel-dot/<repo> --private --source=. --remote=origin` (`--public` if chosen). No `--push`: the GitHub repo stays empty until Phase 5.
-2. **Invite the collaborator the global rules name for every new GitHub repo.** The login and the level come from the global rules loaded in this session, never from this file. If the session has no rules naming one, stop and ask Tony; never guess a login. The level follows the owner: read it with `gh api users/<owner> --jq .type` (`User` = a personal account → `permission=push`, which is write; `Organization` → `permission=admin`). Send it with `gh api -X PUT repos/<owner>/<repo>/collaborators/<login> -f permission=<push|admin>`, then confirm with `gh api repos/<owner>/<repo>/invitations` (the login appears; GitHub lists `push` as `write`). When no pending invitation names the login (an organization member is granted access directly, with no invitation), confirm instead with `gh api repos/<owner>/<repo>/collaborators/<login>`: a 204 means access is already granted. A failed invite is not a reason to roll back: carry the exact error to the summary's Invite line and continue.
-3. **Confirm the branch rule** is in `AGENTS.md` (the seeded Gates section carries it): feature branches + PRs, never push to `main` (Tony's standing rule). Optionally add a GitHub ruleset requiring PRs via `gh api`, but only after Phase 5's push has landed: a PR-only ruleset rejects that push. Note that branch protection on Free private repos may be limited, so if it errors, leave it documented rather than failing the run.
-
-## Phase 3 — Vercel (the meter)  [archetype-gated; skip if --no-vercel]
-
-Skip entirely for library / script / pure-Python. For Electron, wire it as the
-env-plane only.
-
-1. `npx vercel link --yes --project <slug>` (creates/links the Vercel project as `<slug>`, never `<Name>`: Vercel requires lowercase project names, and a directory-derived mixed-case name such as `My-App` is rejected with HTTP 400 (seen 2026-09-05); the repo and local dir keep `<Name>`).
-2. **Re-assert `!.env.example` as the LAST line of `.gitignore`, then prove it with `git check-ignore --no-index`.** `vercel link` appends `.vercel` and `.env*` to the end of `.gitignore`, below the negation Phase 1 added, so `.env.example` is silently ignored again (the live run kept it tracked only because it was already committed). Move or re-append `!.env.example` so it is the final line, then verify with `--no-index` (the file is already tracked by now, and the default `git check-ignore` is silent on tracked files, so without the flag this check passes even when the negation is missing): `git check-ignore --no-index .env.example` must print nothing and exit 1 (`.env.example` not ignored; exit 1 with no output IS the pass here, not a failed command, while exit 0 printing the path is the failure), and `git check-ignore --no-index .env.local .vercel` must print both and exit 0 (`.env.local` still ignored, `.vercel` ignored). This step is not redundant with Phase 1: it exists because linking rewrites the file after Phase 1 verified it, and Phase 1's "tracked" check cannot see the regression. The edited `.gitignore` stays uncommitted for now; Phase 5's guarded commit picks it up (with anything else this phase left in the working tree) before the one push.
-3. **`npx vercel git connect` is usually a no-op now** — `vercel link --yes` already connects the GitHub repo in the same call ("Connecting GitHub repository… Connected"). Run it only as an idempotent safety confirm (expect "already connected"). If `link` did NOT connect — e.g. the Vercel GitHub App is scoped to "select repositories" and this repo isn't on the allowlist — surface that exact GitHub step; don't guess. The GitHub repo has no commits yet at this point (Phase 2 created it without pushing), so a failed connect is surfaced to Tony, never worked around by pushing early.
-4. **Electron env-plane only:** add a placeholder `public/index.html` + minimal `vercel.json` (the Project Knight pattern) so the no-op build succeeds. There is no website to host.
-
-## Phase 4 — Database (the utilities)  [archetype-gated; skip if --no-db]
-
-Default on for web app / monorepo / Electron; off for static / library / script.
-Provision **Supabase via the Vercel Marketplace** (default). `--db neon` swaps the
-provider through the same flow — provider-agnostic.
-
-1. **Provision + connect + pull in ONE command:** `npx vercel integration add supabase -m region=sfo1`. This installs the integration, provisions the resource (e.g. `supabase-gray-umbrella`), connects it to the linked project, AND auto-runs `env pull` (writes `.env.local`, development env) — unless you pass `--no-env-pull` / `--no-connect`. So for a **single app there is NO separate `vercel env pull` step.** (`-m region=…` sets the region; `sfo1` = SF.)
-2. **First-time terms gate — one-time per TEAM, not per project.** With an agent detected the command runs `--non-interactive`; if Tony hasn't accepted the integration's terms yet it returns **exit 0** with a clean JSON `action_required` payload — a `verification_uri` to click plus a `next[]` retry command. Print the URL, ask Tony to accept, then run the retry (fully idempotent). This fires only the FIRST time Supabase is added on the team; later sunrises skip it entirely. Do NOT report it as a failure. **While Tony accepts, don't idle** — proceed with the DB-independent phase (Phase 6, memory and shortcut), then finish the DB on the retry. Phase 5's push waits for the DB to finish, so the one push carries a settled tree.
-3. **Database name MUST match the project: `<slug>-db`.** The Marketplace auto-generates a junk name (`supabase-gray-umbrella` style) that later reads as cruft — RJ-Hauler's DB sat unidentifiable as `supabase-yellow-island` until 2026-08-14. If the provisioning command accepts a resource name, pass `<slug>-db` up front; otherwise, immediately after provisioning, rename the project to `<slug>-db` (Supabase dashboard → Project Settings → General — the Supabase MCP has no rename tool, so if no API path works, hand Tony the exact click path and treat the phase as incomplete until he confirms). Never leave an auto-generated name in place.
-4. **Monorepo / Electron only:** the auto-pull lands at the repo root, so re-pull to the app-scoped path: `npx vercel env pull apps/<app>/.env.local` (Project Knight uses `apps/desktop/.env.local`).
-5. Confirm `.env.local` is non-empty (~17 keys incl. `POSTGRES_URL` / `DATABASE_URL`) and gitignored. If the pull is empty or the resource didn't connect, STOP and tell Tony rather than continuing with a dead DB.
-6. **Supabase only: give the repo its own Supabase MCP connection in a checked-in `.mcp.json`.** Run this only after step 5 has confirmed the database is provisioned and connected; under step 2's terms-gate pause it waits for the retry. `--db neon` writes nothing, and neither does a run with no database. The server name `<server>` comes from the global rules loaded in this session (the MCP their Supabase section names for new databases), never from this file. If the session has no rules naming one, stop and ask Tony; never guess a name. The entry is exactly the one below (2-space indent, trailing newline). It carries no headers, token, env or project ref: the server signs in by OAuth, and that sign-in fixes which Supabase organization it reaches. A token never goes in this file.
-
-   ```json
-   {
-     "mcpServers": {
-       "<server>": {
-         "type": "http",
-         "url": "https://mcp.supabase.com/mcp"
-       }
-     }
-   }
-   ```
-
-   Never clobber: a `--promote`d dir or a scaffolder may already hold a `.mcp.json`. In the repo root, preview first, then write:
-
-   ```bash
-   python3 - "<server>" preview <<'PY'
-   import difflib, json, os, sys
-   server, mode = sys.argv[1], sys.argv[2]
-   want = {"type": "http", "url": "https://mcp.supabase.com/mcp"}
-   old, data = "", {}
-   if os.path.exists(".mcp.json"):
-       old = open(".mcp.json").read()
-       try:
-           data = json.loads(old)
-       except ValueError:
-           data = None
-       if not isinstance(data, dict) or not isinstance(data.get("mcpServers", {}), dict):
-           print("STOP: .mcp.json is not a JSON object with an mcpServers object"); sys.exit(3)
-       have = data.get("mcpServers", {}).get(server)
-       if have == want:
-           print("PRESENT: already present, nothing to write"); sys.exit(0)
-       if have is not None:
-           print("STOP: " + server + " differs\n  have: " + json.dumps(have) + "\n  want: " + json.dumps(want)); sys.exit(4)
-   data.setdefault("mcpServers", {})[server] = want
-   new = json.dumps(data, indent=2) + "\n"
-   if mode == "write":
-       open(".mcp.json", "w").write(new); print("WROTE .mcp.json")
-   else:
-       print("MERGE" if old else "CREATE")
-       sys.stdout.writelines(difflib.unified_diff(old.splitlines(True), new.splitlines(True), ".mcp.json", ".mcp.json (proposed)"))
-   PY
-   ```
-
-   - `CREATE` (no file): run the same line with `write` in place of `preview`.
-   - `MERGE` (a file without `<server>`): the diff adds the one entry and keeps every other key and server unchanged. Show Tony the diff, then run it with `write`.
-   - `PRESENT` (the same `<server>`, type and url): leave the file; the summary reports "already present".
-   - `STOP` (exit 3, the file does not parse as a JSON object; exit 4, `<server>` holds something different): write nothing, show Tony the file or both entries, and ask.
-
-   The file holds no secret and is never gitignored. It stays untracked until Phase 5's guarded commit picks it up with everything else; Phase 5 step 1 checks it.
-
-## Phase 5 — Kit check and the one push
-
-This is the run's only push, the one that creates `main` on GitHub. Every phase
-that edits a tracked file (Phase 1, Phase 3's `vercel link` appends, the
-`!.env.example` re-assert and the Electron placeholders) has run by now, so the
-push carries the finished first day.
-
-1. **Verify the repo against the kit**, in the new repo's root (the kit note's own four lines, "Verifying a repo against the kit"):
-
-   ```bash
-   git ls-files | grep -qx AGENTS.md && echo "AGENTS.md tracked, exact case"
-   [ "$(head -1 CLAUDE.md)" = "@AGENTS.md" ] && echo "stub imports the body"
-   [ ! -L CLAUDE.md ] && echo "stub is a real file"
-   claude -p "Quote verbatim the first line of the project instructions you were given"
-   ```
-
-   The first three are yes/no. The fourth is the canary: the line it quotes from `AGENTS.md` must be the file's first line of content, which is line 1 of `AGENTS.md`, or, where the scaffolder left a framework block on line 1, the block's first prose line (the HTML comment marker `<!-- BEGIN:nextjs-agent-rules -->` is not content and a model will not quote it; verified 2026-09-04: a Next.js render answered "This is NOT the Next.js you know…"). The answer may also quote the stub's own `@AGENTS.md` line first; that is the mechanism, not a mismatch. A model saying "yes, I have it" is not evidence; only the quoted line is. Any line that fails is a failed baseline: report it exactly like a failed deploy, fix the file (case in the git index; a stub that is not `@AGENTS.md` goes through Phase 1 step 3's merge rule, never a bare overwrite; a symlink becomes a real file), rerun, and do not push until all four pass. Every fix is a working-tree edit; step 2's commit carries it, so it lands before the push.
-
-   When Phase 4 step 6 wrote `.mcp.json` (or found it already present), the check has a fifth yes/no line: `.mcp.json` parses, names `<server>`, and is not ignored. For the ignore half, `git check-ignore --no-index .mcp.json` must print nothing and exit 1 (exit 1 with no output IS the pass here, while exit 0 printing the path is the failure):
-
-   ```bash
-   python3 -c 'import json,sys; sys.exit(0 if sys.argv[1] in json.load(open(".mcp.json"))["mcpServers"] else 1)' "<server>" && { git check-ignore --no-index .mcp.json; [ $? -eq 1 ]; } && echo ".mcp.json parses, names <server>, not ignored"
-   ```
-
-   A failure is a failed baseline like the other four: a bad file goes back through Phase 4 step 6, an ignore hit is fixed in `.gitignore`, and nothing is pushed until all five pass.
-
-2. **The guarded commit and the one push.** In the new repo's root, read `git status --porcelain`. If it prints anything, first read the list: a line naming `.env.local`, any `.env*` other than `.env.example`, `.vercel/`, or a key or certificate file is a STOP, never a commit (the ignore set the scaffolder and Phase 3 step 2 built has a hole; fix `.gitignore` and rerun). Otherwise stage, commit, and push as one command line that guards the ignore set (each guard applies only when the file exists, so a library or script repo with no `.env*` pattern and no `.env.local` passes) and reports its own result: `{ [ ! -e .env.local ] || git check-ignore -q .env.local; } && { [ ! -e .vercel ] || git check-ignore -q .vercel; } && git add -A && git commit -m "sunrise: post-link .gitignore re-assert and kit edits" && git push -u origin main && echo PREFLIGHT PUSHED || echo PREFLIGHT FAILED`. When the porcelain is already empty (nothing left to commit), the line is the push alone: `git push -u origin main && echo PREFLIGHT PUSHED || echo PREFLIGHT FAILED`. The `-u` is needed: Phase 2 created `origin` without pushing, so `main` has no upstream until this push sets it. The pass test is the push, not a clean tree: `PREFLIGHT PUSHED` printed, `git status -sb` shows `main...origin/main` with no `[ahead N]`, and `git status --porcelain` is empty (a commit that landed while the push was rejected, by a PR-only ruleset, an auth failure, or a missing remote, leaves the tree clean and the remote empty). `PREFLIGHT FAILED`, a missing upstream, an `[ahead N]`, or anything still dirty is a STOP: report the exact line and do not print the summary. Under `--no-github` there is no remote: run the same line without the push, `{ [ ! -e .env.local ] || git check-ignore -q .env.local; } && { [ ! -e .vercel ] || git check-ignore -q .vercel; } && git add -A && git commit -m "sunrise: post-link .gitignore re-assert and kit edits" && echo PREFLIGHT COMMITTED || echo PREFLIGHT FAILED` (nothing to run when the porcelain is already empty), the pass test is `PREFLIGHT COMMITTED` (or the already-empty porcelain) plus an empty porcelain, and Phase 7's Repo line says "(git init, local only)" instead of "(git init, pushed once)". This push creates `main` on a repo nobody else has touched; it is the one push Tony's ruling allows, not a precedent. Only after this passes may Phase 7's summary print "(git init, pushed once)".
-
-3. **After the push, nothing goes to `main`.** Anything that must change once step 2 has passed (a fix for a failed deploy, a kit fix found later) goes on a branch: `git switch -c sunrise/<topic>`, commit it there as a local commit, and stop. Report the branch, the commit, and why it was needed in place of `SUNRISE COMPLETE`. The git gates are Tony's: no push, PR or merge without his word. Under `--no-github` the same holds from step 2's commit on: a later fix is a local commit on a branch, reported.
-
-## Phase 6 — CLI / Claude Code memory + terminal shortcut
-
-### 6a — Terminal shortcut
-
-The shortcut file is `~/.config/zsh/project-shortcuts.zsh`, sourced from `~/.zshrc`.
-**Never edit `~/.zshrc` itself** — it holds PATH exports and a live API key, and blind
-appends land below them. Sunrise owns only the sourced file.
-
-1. Confirm the file is wired up: `grep -q project-shortcuts ~/.zshrc && test -f ~/.config/zsh/project-shortcuts.zsh`. If either is missing you are on a machine that hasn't been migrated (the laptop, most likely) — say so and skip 6a rather than recreating the file blind.
-2. Append exactly one line, in this shape and no other — sunset matches on the `cd` target:
-   ```bash
-   printf 'alias %s="cd ~/Developer/%s"\n' "<shortcut>" "<Name>" >> ~/.config/zsh/project-shortcuts.zsh
-   ```
-3. **Verify it loads in a fresh shell, not this one:** `zsh -ic 'alias <shortcut>'` must print the new line. The alias is dead in the running shell until Tony reloads — that's expected, and Phase 7 tells him.
-
-### 6b — Memory
-
-1. **Home summary note:** write `~/.claude/projects/-Users-tonycoon/memory/project_<slug_>.md` with memory frontmatter (`name: <slug>`, a one-line `description`, `metadata: { type: project }`) and a short body: what it is (Tony's one-liner) + a pointer to the repo `AGENTS.md` (canonical detail). Mirror the shape of `project_project_knight.md`.
-2. Add a one-line entry to that store's `MEMORY.md` under the active list: `- [<Project>](project_<slug_>.md) — <hook>`.
-3. **The project's own per-directory memory store** auto-creates the first time Claude Code runs in `~/Developer/<Name>` — nothing to pre-create. (This is the inverse of sunset archiving that store.)
-
-## Phase 7 — Closeout (the certificate of occupancy)
-
-Phase 5 has passed: the tree is committed, `main` is pushed once, and the kit
-check is 4/4 (5/5 with `.mcp.json`). Nothing in this phase pushes; a fix it finds follows Phase 5 step 3.
-
-1. **Prove it's live — verify the CLEAN production alias, not the deploy-hash URL.** New Vercel projects ship with Deployment Protection ON, so the deploy-hash URL `vercel --prod` prints (`<project>-<hash>-<team>.vercel.app`) and the team alias both return **401** — that's expected protection, NOT a failed deploy. The clean production alias `https://<project>.vercel.app` returns **200**. So: confirm the auto-deploy Phase 5's push triggered through the git connection (or, if none started, `npx vercel --prod` from the clean tree, which is exactly the pushed commit), then `curl -sI https://<project>.vercel.app` and treat **200 on the clean alias** as green; treat 401 on hash/team URLs as expected. If the clean alias isn't reserved, derive the prod alias from `npx vercel ls <project> --prod` / `npx vercel inspect` instead of curling the deploy output. For an Electron env-plane, "live" = the no-op build succeeded. If `--no-vercel`, skip; the green bar is the local scaffold running. A failed deploy is a failed baseline: its fix goes on a branch per Phase 5 step 3, never to `main`, and the run stops and reports instead of printing the summary.
-2. **Print the summary + revisit recipe:**
-
-   ```
-   SUNRISE COMPLETE — <project>     "<Tony's one-line>"
-     Repo     -> ~/Developer/<Name> (git init, pushed once); kit check 4/4 (or 5/5)
-     Plan     -> adopted: <its new path>; or "already in the repo: <path>"; or none
-     GitHub   -> tiny-tunnel-dot/<repo> (private)
-     Invite   -> <login> (<push | admin>): invited (pending acceptance); or granted
-                 (already a member); or FAILED: <error>
-     Vercel   -> linked, auto-deploys on; live: <url> (200)
-     Database -> <provider> via Vercel Marketplace; .env.local pulled
-     Tools    -> .mcp.json: <server> (or "already present"; or none)
-     Memory   -> project_<slug_>.md created + indexed
-     Shortcut -> `<shortcut>` -> ~/Developer/<Name>
-
-   To start building: run `source ~/.zshrc` (or open a new terminal tab), then
-   type `<shortcut>` and say "continue on <project>". AGENTS.md loads through
-   the CLAUDE.md stub. Every change from here goes on a branch and through a PR.
-   ```
-
-   Only when Phase 4 step 6 wrote `.mcp.json`, add one sentence to the "To start
-   building" text: the first Claude Code session in the repo asks to approve
-   `<server>` from `.mcp.json`; approve it.
-
-   The `source ~/.zshrc` line is not optional boilerplate — the new alias does
-   not exist in any shell that was already open, so without it the shortcut
-   looks broken on first use.
-
-3. **Generate the browser/app LLM handoff prompt.** Sunrising in Claude Code does not inform Tony's other LLM surfaces (claude.ai web, the desktop app, ChatGPT, Codex). Fill in the variables and print this in a fenced block for Tony to copy-paste (template at the bottom).
-
-4. Offer to open the repo and kick off the first build session.
-
----
-
-## Templates
-
-### Repo `AGENTS.md` (the instruction body)
-
-The one file every host reads. Sections per the spec sheet; one plain declarative
-line per rule; plain relative paths to deeper docs, never `@import` syntax (only the
-stub may import). Where the scaffolder left a framework block, it stays above this,
-inside its markers. A `<...>` placeholder is filled from the run or the line is cut;
-the empty-section placeholders stay as one line each until a real entry earns its
-place (add on the second failure, per the spec sheet).
+# Sunrise
+
+Take a project from an idea to a running start: every layer it needs, wired together and proven live.
+/sunset is the way back.
+
+Flags, or the same in plain words: `--dry-run` stops at the preview. `--promote <folder>` adopts an existing
+folder. `--type <kind>`, `--public`, `--db neon`, `--no-db`, `--no-vercel`, `--no-github`.
+
+## 1. Look, preview, wait
+
+Play the cue. It's only decoration, so ignore any error:
+`afplay ${CLAUDE_PLUGIN_ROOT}/assets/rise.wav >/dev/null 2>&1 & python3 ${CLAUDE_PLUGIN_ROOT}/assets/sun_bar.py rise`
+
+Pick the names:
+
+- `<Name>`: the folder and the GitHub repo, in the user's own casing, hyphens for spaces.
+- `<slug>`: the same in lowercase, for Vercel, the database and the memory note.
+- `<shortcut>`: two to five lowercase letters they'll type to jump to the repo. Suggest one.
+
+`python3 ${CLAUDE_PLUGIN_ROOT}/assets/look.py sunrise <Name> <slug> <shortcut>` shows what's taken, whether
+the logins work, and any `/blueprint` plan waiting in `~/Documents`.
+
+A shortcut that's TAKEN only needs another suggestion. Any other TAKEN stops the run: say what's there and
+offer to adopt it or use another name, because sunrise overwrites nothing. If it's left from an earlier run
+of this same sunrise that died partway, carry on from there. "Could not check" doesn't mean free.
+
+The kind of project decides the layers, unless the user says otherwise:
+
+| Kind | Vercel | Database |
+|---|---|---|
+| Web app, monorepo | yes | yes |
+| Static site | yes | no |
+| Phone or desktop app | holds the database keys; a placeholder page keeps its build passing | yes |
+| Library, script, command-line tool | no | no |
+
+Put everything in one message: the preview, with a line for every layer, "none" included, and any question
+you still have, such as what the project is in one line. A waiting plan named for this project moves on
+the go. For any other plan, ask if it belongs here, and leave it where it is unless they say yes.
+
+```
+SUNRISE PREVIEW: <Name>     "<what it is, in their words>"
+<kind>  ·  <private | public>  ·  shortcut <shortcut>
+────────────────────────────────────────────────────────────
+Repo      ~/Developer/<Name>, from <starter>, plus README, AGENTS.md, CLAUDE.md,
+          .gitignore, .env.example and docs/
+Plan      ~/Documents/<topic>-plan.md -> docs/plans/<date>-<topic>.md
+GitHub    tiny-tunnel-dot/<Name>, merge commits only; one push, at the end
+Invite    <login>, <write | admin>
+Vercel    <slug>, deploys on every push to main
+Database  Supabase, <slug>-db; keys in .env.local
+Tools     .mcp.json: <server>
+Memory    project_<slug_with_underscores>.md and its line in MEMORY.md
+Shortcut  <shortcut> -> ~/Developer/<Name>
+Live      https://<slug>.vercel.app
+────────────────────────────────────────────────────────────
+Nothing existing is overwritten. Say "go", or tell me what to change.
+```
+
+Wait for the go. It covers what the preview shows.
+
+## 2. Build
+
+Keep this order: every step before the push edits files that the push carries.
+
+**Repo.** Use the stack's own starter, without prompts, on branch `main`. `create-next-app` refuses capital
+letters, so create it as `<slug>` and rename the folder. A starter may already have made a git repo, a commit
+and an `AGENTS.md`; keep any block marked with BEGIN and END comments at the top of that file and put ours
+below. Then add these and nothing more, merging with what's there:
+
+- `AGENTS.md`, from the template at the end.
+- `CLAUDE.md`, holding the single line `@AGENTS.md`. If a promoted folder keeps its instructions there, move
+  them into `AGENTS.md` and show the user the result before you write it.
+- `README.md`: the name, what it is, how to run it.
+- `.env.example`: the keys without values. Starters ignore `.env*`, so `.gitignore` ends with
+  `!.env.example`.
+- `docs/.gitkeep`.
+
+Move the plan in if there is one, then commit.
+
+**GitHub.** `gh repo create tiny-tunnel-dot/<Name> --private --source=. --remote=origin`, without pushing.
+Allow merge commits only:
+`gh api -X PATCH repos/tiny-tunnel-dot/<Name> -F allow_squash_merge=false -F allow_rebase_merge=false`.
+Invite the person the global rules name for new repos, at the level they give, and check the invitation is
+there. If the rules name nobody, ask.
+
+**Vercel.** `vercel link --yes --project <slug>`, which connects the GitHub repo too. It also adds `.env*` to
+the end of `.gitignore` and hides `.env.example` again, so make `!.env.example` the last line afterwards.
+
+**Database.** `vercel integration add supabase --name <slug>-db -m region=sfo1` creates it, connects it and
+writes `.env.local`. If the answer says `action_required`, Vercel wants its terms accepted once: give the user
+the link, do the memory note and shortcut meanwhile, then run the retry command it gave you. In a monorepo or
+a desktop app, pull the keys into the app's folder: `vercel env pull apps/<app>/.env.local`. If `.env.local`
+has no database address, it isn't connected; stop there.
+
+For Supabase, also add the server the global rules name for new databases to `.mcp.json`, under
+`mcpServers`: `{"type": "http", "url": "https://mcp.supabase.com/mcp"}`. It signs in through the browser, so no
+token goes in the file. Keep whatever else is in there. Ask if the rules name no server, or if that name
+already has other settings.
+
+**The push.** First look at what will be committed: no env file except `.env.example`, no `.vercel/`, no keys.
+Commit, run `git push -u origin main`, and check that GitHub's `main` is the same commit. This is the only
+push to `main`. Any later fix, a broken deploy included, goes on a branch and waits for the user's word.
+
+**Live.** The push starts the first deploy. The proof is `https://<slug>.vercel.app` answering 200. The longer
+addresses with a hash in them answer 401 by design. If someone else has that name, `vercel inspect` shows the
+real one. With no site, the proof is the project's own build or tests passing.
+
+**Memory and shortcut.** Write `~/.claude/projects/-Users-tonycoon/memory/project_<slug_with_underscores>.md`:
+frontmatter with `name`, a one-line `description` and `metadata: type: project`, then what it is, where the
+repo is, its shortcut, and that its status lives in the repo. Add its line under the active projects in that
+folder's `MEMORY.md`. Append `alias <shortcut>="cd ~/Developer/<Name>"` to
+`~/.config/zsh/project-shortcuts.zsh` in exactly that shape, because /sunset finds it by the folder. Leave
+`~/.zshrc` alone: it holds a live key. `zsh -ic 'alias <shortcut>'` proves it works.
+
+## 3. Report
+
+Say what's live and where, and give the exact error for anything that failed. To start work they run
+`source ~/.zshrc` or open a new tab, then type the shortcut. If you wrote `.mcp.json`, the first session in the
+repo asks them to approve that server. End with this, filled in, to paste into their other AI apps:
+
+```
+I've started a new project, "<Name>", as of <date>. What it is: <their words>.
+Repo: tiny-tunnel-dot/<Name> (private). Live at: <address>. Database: <provider>.
+Treat it as active: suggest work on it and include it in active-project lists. Its status lives in the repo.
+```
+
+## AGENTS.md template
+
+Fill it from the run, and leave out any line you can't fill. Add a Conventions or Footguns section when the
+first real one turns up.
 
 ```markdown
-# <Project Name>
-<!-- verified: <today> -->
+# <Name>
+<!-- verified: <date> -->
 
-<Tony's one-line description.> <archetype + scaffolded stack>. Scaffolded <today>
-via /sunrise; green baseline.
+<What it is, in the user's words.> <Stack.>
 
 ## Commands
-- Run: `<dev command>`
-- Build: `<build command>` · Typecheck: `<typecheck command>`
-- Test one file: `<single-test command>` (not the whole suite)
-- Env: <`vercel env pull` writes `.env.local` (gitignored) when Vercel is linked, with the
-  app-scoped path for a monorepo or Electron app (Phase 4 step 4); with no Vercel layer,
-  "copy `.env.example` to `.env.local` and fill it"; the run picks one>; `.env.example`
-  lists the keys
-
-## Conventions that differ from defaults
-- <a scaffolder convention an agent's default would get wrong, or leave this one line
-  until the second failure>
-
-## Footguns
-- <a thing that breaks silently in this repo, or leave this one line until the second
-  failure>
+- Run: `<command>` · Build: `<command>` · Typecheck: `<command>`
+- Test one file: `<command>`
+- Env: `vercel env pull <path>` writes the keys; `.env.example` lists them
 
 ## Where to look
-- Build plans: `docs/plans/` · Dated hand-offs: `docs/handoffs/`
+- Build plans: `docs/plans/` · Hand-offs: `docs/handoffs/`
 
 ## Gates
-- Feature branches + PRs. Never push to `main`.
-- Merge with a merge commit from the terminal or OpenBot; never squash or rebase; never
-  GitHub Desktop.
-```
-
-### Repo `CLAUDE.md` (the stub)
-
-Exactly this, one line, with a trailing newline. A real file, never a symlink.
-
-```markdown
-@AGENTS.md
-```
-
-Only when a Claude-only line exists to put under it (a skill or hook reference, a
-plan-mode request, anything about `.claude/`, an `@DESIGN.md` import) does the file
-grow a second part, and only then:
-
-```markdown
-@AGENTS.md
-
-## Claude Code specific
-- <the Claude-only line>
-```
-
-Sunrise seeds no Claude-only lines, so the seeded stub is the one-line form.
-
-### Memory home note `project_<slug_>.md`
-
-```markdown
----
-name: <slug>
-description: <one-line: what it is + stack + ~/Developer/<Name>>
-metadata:
-  type: project
----
-
-<Tony's one-line description.> <archetype + stack>. Repo at `~/Developer/<Name>`,
-terminal shortcut `<shortcut>`.
-
-Canonical detail (read before substantive work):
-- Repo `AGENTS.md` (the instruction body: commands, footguns, gates; `CLAUDE.md` is its `@AGENTS.md` stub).
-```
-
-### Browser/app LLM handoff prompt
-
-```
-Heads up: I have started (sunrised) a new project "<Project Name>" as of <today>.
-What it is: <Tony's one-line description>.
-
-It is now set up across all my systems:
-- Local repo: ~/Developer/<Name>
-- GitHub: tiny-tunnel-dot/<repo> (private)
-- Vercel: linked, auto-deploys on (live: <url>)
-- Database: <provider> via Vercel Marketplace
-
-Going forward, treat "<Project Name>" as an active project: you can suggest work
-on it and include it in active-project lists. Its current status lives in the
-repo. If you keep saved Projects or spaces, add one for it.
-Acknowledge and update accordingly.
+- Work on a branch, then open a PR. Never push to `main`.
+- Merge with a merge commit, from the terminal or OpenBot. Never squash, rebase or use GitHub Desktop.
 ```
