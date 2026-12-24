@@ -40,8 +40,8 @@ Meanwhile, read the change yourself against the plan's lines.
 Drop the ones you can't, and say so in the report. After two rounds of fixes, stop and report what's
 still open.
 
-**Finish.** Try the plan's lines yourself on the finished code. Run a slow test suite once, here: not on
-the base, and not in the builder. Mark the slice done in the plan, commit, and report. A push, a PR, a
-merge and anything live each wait for the user's word.
+**Finish.** Try every fixed fault again yourself on the finished code. Run a slow test suite once, here:
+not on the base, and not in the builder. Mark the slice done in the plan, commit, and report. A push, a
+PR, a merge and anything live each wait for the user's word.
 
 A typo or a wording change can skip both checks. A slice of a plan never does.

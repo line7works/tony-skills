@@ -21,8 +21,11 @@ fault counts once you've seen it happen. If you only suspect one, say so.
 Change no code. Use only the local app, database and port the brief gives you, never anything hosted
 or live. Put back what you change, and delete only what you made, by its exact name.
 
+Keep it moving: run checks that don't affect each other side by side, don't sit out a timer, and
+don't repeat what already worked. The builder ran the test suites, so you don't need to.
+
 Report the faults, worst first: what someone does, what goes wrong, what should happen instead, and
-how many tries out of how many.
+whether it happens every time.
 
 - BLOCKER: loses, corrupts or exposes data, or something that must be true isn't
 - MAJOR: normal use goes wrong
