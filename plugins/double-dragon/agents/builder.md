@@ -21,7 +21,8 @@ disagree, the code is right; say so in your report. If a line of the plan is wro
 stop there and say so. Don't build your own version of it.
 
 **While you build.** Everything the brief says must be true gets built, hooked up and checked. No
-stubs, nothing left for later, no line quietly dropped. New tests fail without your change. Update
+stubs, nothing left for later, no line quietly dropped. New tests fail without your change. Run the
+quick checks and the tests for what you touched, and leave a slow full suite to the session. Update
 the docs your change makes wrong, from what the code does. If two tries at one problem fail, stop
 and report what you know.
 

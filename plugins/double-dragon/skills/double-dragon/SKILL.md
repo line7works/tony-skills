@@ -30,7 +30,8 @@ Then set up:
 - Check that whatever this piece needs is already built.
 - Start a feature branch from the base the repo names, never on main. If the checkout holds
   uncommitted work, ask how to build on it.
-- Run the test suite on that base, so you can tell old failures from new ones.
+- Run the quick checks on that base (types, lint, unit tests), so you can tell old failures from new
+  ones. Leave a slow suite alone for now.
 - Split the work only where the pieces share no files. Each piece gets its own builder, all at once.
 
 ## 2. Send the builder
@@ -48,8 +49,8 @@ holds:
 
 ## 3. Check it yourself
 
-Read the whole diff and run every suite. Once they pass, send the review (step 4) and keep checking
-while it reads.
+Read the whole diff and run the quick checks. Once they pass, send the review (step 4) and keep
+checking while it reads.
 
 Walk the plan's list of what must be true and do each check. Reading the code isn't a check.
 
@@ -86,9 +87,9 @@ Send every blocker and major that holds, yours and the reviewer's, to the same b
 message: what someone does, what goes wrong, what should happen instead. Leave the minors for the
 report unless the user wants them fixed.
 
-When the fixes are in, run the suites and repeat every failing case yourself. If a fix added logic
-that wasn't there before, send the review again with `--base` at the commit before the fix. Fixes
-nearly always do what they claim, but about one in six brought a new fault along.
+When the fixes are in, run the quick checks and repeat every failing case yourself. If a fix added
+logic that wasn't there before, send the review again with `--base` at the commit before the fix.
+Fixes nearly always do what they claim, but about one in six brought a new fault along.
 
 Two rounds of fixes is the limit. If a blocker or major is still open after that, stop and tell the
 user what you know. Work that won't settle under patching usually needs a different design, and
@@ -96,8 +97,10 @@ that's their call.
 
 ## 6. Finish
 
-- With several builders, merge their branches onto the feature branch, run the suites there, and
-  remove the spare worktrees.
+- With several builders, merge their branches onto the feature branch and remove the spare worktrees.
+- Run every suite on the finished code, the slow ones included. Once is enough: a slow suite run at
+  every step ties up the database and holds everyone up. If a test fails, run that one on the base
+  before you blame the change.
 - Mark the slice done in the plan, in the plan's own terms, with the date. Add open minors to its
   punch list. Commit.
 - Report in chat, short: what works now and how to see it, what the checks and the review caught,
