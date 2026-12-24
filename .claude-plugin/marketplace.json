@@ -7,6 +7,25 @@
   "description": "Tony's personal Claude Code skills.",
   "plugins": [
     {
+      "name": "blueprint",
+      "source": "./plugins/blueprint",
+      "description": "Writes one build plan, cut into slices, from an idea, a discussion or a spec. Use when the user types /blueprint, or says plan this, scope this, spec this out or slice this up, or has talked an idea through and wants it ready to build. Covers new apps as well as features. Not for building a slice (/double-dragon), reviewing a finished build (/vertical), or a change that fits in one sentence.",
+      "tags": [
+        "planning",
+        "build"
+      ]
+    },
+    {
+      "name": "double-dragon",
+      "source": "./plugins/double-dragon",
+      "description": "/double-dragon builds a slice of a plan or a one-off job with a builder, a tester who uses the result, and a reviewer from another lab, while the session runs the job. /vertical is the final review of a whole finished build: it reports in chat and fixes nothing.",
+      "tags": [
+        "build",
+        "review",
+        "testing"
+      ]
+    },
+    {
       "name": "sun",
       "source": "./plugins/sun",
       "description": "/sunrise bootstraps a new project across every layer and proves it live; /sunset archives one reversibly.",
@@ -26,16 +45,6 @@
       ]
     },
     {
-      "name": "signoff",
-      "source": "./plugins/signoff",
-      "description": "/signoff runs an independent adversarial review of freshly built work and ends in a signed verdict — SIGNED OFF / WITH CONDITIONS / REJECTED — plus a punch list. Reviewers who did not write the code check it against its spec. Opus-class models or better.",
-      "tags": [
-        "review",
-        "quality-gate",
-        "adversarial"
-      ]
-    },
-    {
       "name": "arcade",
       "source": "./plugins/arcade",
       "description": "/arcade publishes and manages pages on the Line 7 Arcade (arcade.line7.works) from any repo — publish, update, list, reorder, feature, and delete via the bundled arcade-publish CLI. Writes to live production; delete is gated behind an explicit conversational yes.",
@@ -43,63 +52,6 @@
         "publishing",
         "line7",
         "arcade"
-      ]
-    },
-    {
-      "name": "inspect",
-      "source": "./plugins/inspect",
-      "description": "/inspect plan-checks a /blueprint build doc BEFORE /build runs it — traceability, code-book, and repo-reality lenses, inspector chosen per run from the readers roster (Claude / GPT / Gemini / DeepSeek / Qwen), verdict APPROVED / WITH CONDITIONS / REJECTED stamped with the inspector's model id. The building department of the loop.",
-      "tags": [
-        "review",
-        "plan-check",
-        "adversarial",
-        "quality-gate"
-      ]
-    },
-    {
-      "name": "architect",
-      "source": "./plugins/architect",
-      "description": "/architect is the drawings step between /precon and /blueprint — one interview that names the first real user's walkthrough, forces 2–3 genuinely distinct candidate structures, cuts every component that no walkthrough requirement needs, and settles the one-way doors for the full vision. Writes one living architecture doc (staged in ~/Documents before a repo exists, adopted into docs/architecture/ by /sunrise when it creates the repo; /blueprint is hand-pointed at it until its architecture hunt lands) plus a private visual; never provisions. Strictly user-invoked.",
-      "tags": [
-        "build-loop",
-        "architecture",
-        "planning"
-      ]
-    },
-    {
-      "name": "blueprint",
-      "source": "./plugins/blueprint",
-      "description": "Draft a build document in dependency-ordered, verifiable slices from a feature discussion — produces the doc that /build executes slice by slice and /signoff grades against. Use when the user says \"draft a build doc\", \"blueprint this\", \"slice this up\", \"write the build plan\", or finishes discussing a feature and wants it scoped into slices.",
-      "tags": [
-        "build-loop",
-        "planning"
-      ]
-    },
-    {
-      "name": "build",
-      "source": "./plugins/build",
-      "description": "Execute one slice of a build document inside strict boundaries — the spec is the only source of requirements, reuse before writing, no stubs, honest stops. Use when the user says \"build slice X\", \"build the next slice\", \"execute the plan for X\", or hands over a build/phase doc and names a slice to implement.",
-      "tags": [
-        "build-loop",
-        "execution"
-      ]
-    },
-    {
-      "name": "fb",
-      "source": "./plugins/fb",
-      "description": "Append a feedback note verbatim to the right inbox and confirm the path — capture only, never analysis. Use when the user says \"fb\", \"log this feedback\", \"note this\", or drops a mid-thread note to record. Loop-skill notes (blueprint/build/signoff/recheck, SKILL NOTE lines) go to the loop feedback doc `~/Developer/tony-skills/docs/feedback.md`; anything else goes to the current repo's docs/feedback.md.",
-      "tags": [
-        "feedback",
-        "capture"
-      ]
-    },
-    {
-      "name": "handoff",
-      "source": "./plugins/handoff",
-      "description": "End-of-slice thread prep for the build loop — pauses on unanswered questions, records rulings, writes a dated hand-off file under docs/handoffs/, linked from the build doc, and a superseding memory pointer, then hands over the exact kickoff line for the fresh session. STRICTLY user-invoked, only when Tony types /handoff; never auto-invoke, suggest-invoke, or trigger from conversation shape. NOT for machine or terminal settle-up or account switches, and NOT for cross-machine hand-offs (\"tell the laptop / tell the studio\" — the claude-relay protocol in CLAUDE.md).",
-      "tags": [
-        "build-loop",
-        "session-lifecycle"
       ]
     },
     {
@@ -112,67 +64,12 @@
       ]
     },
     {
-      "name": "precon",
-      "source": "./plugins/precon",
-      "description": "The pre-construction meeting — harvest a free-flowing idea discussion into a fixed-format scope doc that /blueprint can later consume. STRICTLY user-invoked, only when Tony types /precon; never auto-invoke, suggest-invoke, or trigger from conversation shape, no matter how idea-like the discussion looks.",
-      "tags": [
-        "build-loop",
-        "scoping"
-      ]
-    },
-    {
       "name": "print-tune",
       "source": "./plugins/print-tune",
       "description": "Collaborative per-setting tuning of one specific model Tony is about to print on the Bambu H2C, driven by the sourced setting playbook. Use when Tony hands over a .3mf/STL to prep, says \"tune this print\", \"prep this for the H2C\", \"let's set up this print\", or wants to walk settings for a model. NOT an automation pipeline — every decision is discussed.",
       "tags": [
         "3d-printing",
         "bambu"
-      ]
-    },
-    {
-      "name": "recheck",
-      "source": "./plugins/recheck",
-      "description": "Closed-checklist re-inspection after a /signoff verdict — verifies each named BLOCKER/MAJOR fix actually landed and flips the slice's status card. Use when the user says \"recheck\", \"recheck slice A\", \"recheck the fixes\", or has just fixed signoff findings and wants the card flipped. Not a fresh review — the checklist is closed; open-ended hunting belongs to /signoff.",
-      "tags": [
-        "build-loop",
-        "review"
-      ]
-    },
-    {
-      "name": "ship",
-      "source": "./plugins/ship",
-      "description": "Run one whole slice loop with a single command — find the build doc, /build the named slice, /signoff, fix every BLOCKER and MAJOR, /recheck, at most one extra fix-and-recheck lap, then report. Use when the user says \"/ship A\", \"ship slice B of docs/plan.md\", or wants the full build→signoff→fix→recheck loop run on one slice without typing the chain by hand.",
-      "tags": [
-        "build-loop",
-        "orchestration"
-      ]
-    },
-    {
-      "name": "vertical",
-      "source": "./plugins/vertical",
-      "description": "The whole-build adversarial signoff — the capstone of the loop. Runs only after ALL slices of a build doc are signed off and rechecked; reviews the entire vertical against its base with Claude at full scope plus optional outside frontier models (ChatGPT, Gemini) under a reject-it mandate, and writes one verified verdict doc. Use when Tony says \"/vertical\", \"vertical review\", \"run the vertical\", or \"whole-build signoff\" on a completed build. Stops at the verdict; never fixes.",
-      "tags": [
-        "build-loop",
-        "review"
-      ]
-    },
-    {
-      "name": "readers",
-      "source": "./plugins/readers",
-      "description": "The loop's reader component: one cold read on any roster row (a fresh Claude subagent, GPT via codex exec, Gemini via the antigravity MCP, DeepSeek or Qwen via OpenRouter), read-only against a caller's mandate and documents, output captured verbatim with a sidecar. Summoned by inspect, vertical, precon, architect, signoff, and recheck; Tony can also type /readers <row> <doc> \"<mandate>\" for an ad hoc read.",
-      "tags": [
-        "build-loop",
-        "readers"
-      ]
-    },
-    {
-      "name": "double-dragon",
-      "source": "./plugins/double-dragon",
-      "description": "Run quick ad hoc work through two dragons: a builder subagent that builds and fixes, and a reviewer model that reviews read-only and rechecks, with this session as orchestrator only. Use when the user types /double-dragon, or tells the session to use Double Dragon, the dragons, or a builder pair (its old name) for a fix, small feature, clean-up or doc change outside any build plan. Not for build-doc slices (/ship, /build), formal sign-off (/signoff), or a one-off outside read (/readers).",
-      "tags": [
-        "build",
-        "review",
-        "ad-hoc"
       ]
     }
   ]

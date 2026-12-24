@@ -2,10 +2,9 @@
 
 A Claude Code plugin marketplace: the skills Tony Coon builds and runs on his
 own machines, published so anyone can install them.
-Eighteen plugins covering nineteen skills — a full build loop (blueprint → build → signoff → recheck, with
-/ship to run a whole lap), project lifecycle bootstrapping, image generation,
-adversarial reviews, and a handful of workshop utilities — plus a `tools/`
-shelf of non-plugin tools and specs.
+Seven plugins covering nine skills: three that plan, build and review software,
+two that start and retire projects, image generation, and a few workshop
+utilities, plus a `tools/` shelf of non-plugin tools and specs.
 
 ## Install
 
@@ -21,42 +20,29 @@ Swap `huh` for any plugin below. Update later with
 
 **Fair warning:** these are personal, working skills, shared as-is. Several are
 wired to Tony's own setup — absolute paths under `~/Developer`, machine names,
-a two-Mac relay protocol, live production endpoints for his sites. The
-self-contained ones (`huh`, `blueprint`, `build`) travel well;
-`signoff`, `recheck`, and `ship` (which runs both) need
-the `readers` plugin installed beside them. Others carry hard-wired paths into
-Tony's clone of this repo — `inspect` reads its code book from
-`~/Developer/tony-skills/...` at run time, `fb` routes loop notes to a file
-there, and a shell-only harness with no plugin cache (Codex) runs `readers`
-from the checkout at
-`~/Developer/tony-skills/plugins/readers/skills/readers/assets/readers` — so
-they, like the machine-wired rest, are best read as reference implementations
-you adapt rather than run unmodified.
+a two-Mac relay protocol, live production endpoints for his sites. `huh` and
+`blueprint` travel well. `double-dragon` and `vertical` need a reviewer from
+another lab on your machine: Google's `agy` command by default, or OpenAI's
+`codex` if you ask for it. The machine-wired rest are best read as reference
+implementations you adapt rather than run unmodified.
 
 ## The plugins
 
-**The build loop** — a paper-trail-driven construction loop for shipping
-features in verified slices. Each station is a skill, composed by name:
+**Planning, building and reviewing:**
 
-- `precon` — harvest a free-flowing idea discussion into a fixed-format scope doc
-- `architect` — the drawings step: settle the first user's walkthrough and the one-way doors in one architecture doc (hand-pointed downstream for now)
-- `blueprint` — draft a build doc in dependency-ordered, verifiable slices
-- `inspect` — adversarial review of a build doc *before* anything is built
-- `build` — execute one slice inside strict boundaries; honest stops over fake completeness
-- `signoff` — independent adversarial review of the built slice by reviewers who didn't write it
-- `recheck` — closed-checklist re-inspection that verifies named fixes and flips the card
-- `ship` — one command that runs a slice through the whole loop with a hard lap limit
-- `vertical` — the whole-build capstone review once every slice is signed off
-- `readers` — the loop's reader component: one cold read on any roster row (a fresh Claude subagent, GPT, Gemini, DeepSeek, or Qwen), read-only against a mandate and documents, output captured verbatim with a sidecar; summoned by the review stations, or typed directly for an ad hoc read
-- `handoff` — end-of-slice thread prep: record rulings, write the dated hand-off file under `docs/handoffs/`, hand over the kickoff line
-- `fb` — capture feedback notes verbatim
+- `blueprint`: `/blueprint` turns an idea or a discussion into one plan, cut into
+  slices, that a fresh session can build from.
+- `double-dragon`: two skills that share their helpers.
+  - `/double-dragon` builds one slice, or a one-off job. A builder builds it, a
+    tester uses the result, and a reviewer from another lab reads the code. The
+    session runs the job, gets the real faults fixed and reports.
+  - `/vertical` is the final review of a whole finished build. A tester,
+    inspectors and the other lab's reviewer look for what breaks where the
+    slices meet. It reports in chat and fixes nothing.
+
+**Helper:**
+
 - `huh` — re-explain the pending question in plain language, ending with a recommendation
-
-**Quick work:**
-
-- `double-dragon`: two dragons for ad hoc work outside any build plan. A builder
-  subagent builds and fixes, a reviewer model reviews read-only and rechecks, and the
-  session only orchestrates; either dragon swaps per run.
 
 **Project lifecycle:**
 
@@ -74,12 +60,16 @@ features in verified slices. Each station is a skill, composed by name:
 - `arcade` — publish, update, reorder, and take down pages on the Line 7
   Arcade (Tony's live site) via the bundled `arcade-publish` CLI.
 
-**Retired** (2026-12-11): `jpb`, `digest`, `wargame`, and `shutdown`, plus
-the skills v2 experiment: the `-v2` stations (`precon-v2`, `architect-v2`,
-`blueprint-v2`, `inspect-v2`, `build-v2`, `signoff-v2`, `recheck-v2`,
-`vertical-v2`, `handoff-v2`, `ship-v2`, `sun-v2`), the `records` engine
-they shared, and the v2 `guide-findings` log and tool. They are no longer in
-the repo; their history stays in git.
+**Retired.** These are no longer in the repo; their history stays in git.
+
+- 2026-12-24: the old build loop. `precon`, `architect`, `inspect`, `build`,
+  `ship`, `signoff`, `recheck`, `handoff`, `readers`, `fb` and the first
+  `vertical` plugin gave way to the three skills above.
+- 2026-12-11: `jpb`, `digest`, `wargame`, and `shutdown`, plus the skills v2
+  experiment: the `-v2` stations (`precon-v2`, `architect-v2`, `blueprint-v2`,
+  `inspect-v2`, `build-v2`, `signoff-v2`, `recheck-v2`, `vertical-v2`,
+  `handoff-v2`, `ship-v2`, `sun-v2`), the `records` engine they shared, and the
+  v2 `guide-findings` log and tool.
 
 ## Tony Tools (`tools/`)
 
@@ -104,22 +94,18 @@ Code:
 ## Layout
 
 ```
-.claude-plugin/marketplace.json   the catalog — 18 entries
-plugins/<name>/                   one plugin per skill (sun bundles sunrise+sunset)
+.claude-plugin/marketplace.json   the catalog — 7 entries
+plugins/<name>/                   one plugin per skill (sun and double-dragon each hold two)
   .claude-plugin/plugin.json
-  skills/<skill>/SKILL.md         (+ assets/, nested or at plugin root)
-docs/                             the loop's paper trail: scope/ plans/ reviews/ architecture/ evidence/ handoffs/
+  skills/<skill>/SKILL.md         (+ agents/ and assets/ where a skill needs them)
+docs/                             the workshop's paper trail
 tools/                            the non-plugin shelf
 ```
 
-The `docs/` folder is the workshop's real paper trail, laid out the way the
-repo doc kit says: `docs/scope/` holds what `/precon` writes, `docs/plans/`
-what `/blueprint` writes (the build docs `/build`, `/signoff`, and `/recheck`
-work from), `docs/reviews/` the verdict docs `/signoff` and `/vertical` write
-plus cold reads and raw inspect output, `docs/architecture/` what `/architect`
-writes, `docs/evidence/` the requirement maps and other proof a slice leaves
-behind, and `docs/handoffs/` the dated hand-off files `/handoff` writes. It ships in the repo on purpose: the loop skills above produced it, so
-it doubles as their worked example.
+`docs/plans/` is where `/blueprint` saves a plan. The rest of `docs/` (`scope/`,
+`reviews/`, `evidence/` and the older flat files) is the record the retired build
+loop left behind, kept as history. `REVIEW.md` holds this repo's own review
+rules; the reviewer from the other lab gets a copy of it with every change.
 
 ## License
 
