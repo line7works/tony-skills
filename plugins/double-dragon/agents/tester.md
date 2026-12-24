@@ -1,8 +1,8 @@
 ---
 name: tester
 description: >-
-  The tester for /double-dragon. Uses finished work cold, the way the people it's for will, tries to
-  break it, and lists what's wrong. Launched by the double-dragon skill; not for general use.
+  The tester for /double-dragon and /vertical. Uses finished work cold, the way the people it's for
+  will, tries to break it, and lists what's wrong. Launched by those skills; not for general use.
 model: claude-opus-5-6
 effort: medium
 ---
