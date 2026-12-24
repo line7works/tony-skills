@@ -40,7 +40,8 @@ Plans tend to miss these, so check each one before you send the batch:
 
 - what shows when content is missing, or before anyone has used it
 - who can change it, and who can see what, and when
-- how it goes live, and what people see until then
+- how it goes live: slice by slice or all at once, who turns it on and from where, and what
+  people see until then
 - the edges: none, one, too many, too late
 - which existing page, wording or rule this makes wrong
 
@@ -78,7 +79,8 @@ will read all of it. Drop any section that would be empty, except Open and Punch
 - <question> · blocks <slice>
 
 ## Ground rules
-- <test commands, approvals the repo requires, facts a builder would miss>
+- Waits for the user's word: <pushes, merges, live data, anything else the repo gates>
+- <test commands, and facts a builder would miss>
 
 ## Slice A: <name>
 Status: not started
@@ -102,7 +104,7 @@ Cutting slices:
   how. Point at existing code worth reusing.
 - "Works correctly" can't be checked. "A bar with no map shows the coming-soon frame" can.
 
-## 4. Check it and hand it over
+## 4. Check it
 
 Reread the conversation against the plan and fix what you find:
 
@@ -111,12 +113,23 @@ Reread the conversation against the plan and fix what you find:
   My calls or Open.
 - Every file the plan calls existing is there.
 
-Then post in chat: the path, one line per slice, your calls for them to overrule, and
-anything still open. If the plan has more than one slice, offer a cold read by a model from
-a different lab, sent only on the user's yes: here that is `mcp__antigravity__ask_gemini`
-in plan mode, pointed at a scratch folder holding only the plan, with private details
-masked. Ask it: "You start building this tomorrow and have seen nothing else. What would
-you have to ask first? What contradicts itself? What would you build wrong?" Bring the user
-only what needs their call, and fix the rest yourself.
+If the plan has more than one slice, get a cold read from a model made by a different lab.
+Running this skill covers that one send, of the plan and nothing else. Copy the plan into an
+empty scratch folder as `plan.md`, swap names, contact details and anything private for
+stand-ins, and call `mcp__antigravity__ask_gemini` with `mode: plan` and that folder as `cwd`:
+
+> Read plan.md with file-reading tools only; shell commands are denied. You start building
+> this tomorrow and have seen nothing else. What would you have to ask first? What
+> contradicts itself? What would you build wrong?
+
+If the reply moves to the background, wait for it. Weigh each point against the conversation
+and the repo: fix what you can, drop what doesn't hold, and keep what only the user can
+settle. With no tool or an empty reply, say the cold read didn't happen.
+
+## 5. Hand it over
+
+Post in chat: the path, one line per slice, your calls for them to overrule, what the cold
+read changed, and a second lettered batch for anything still open. When they answer, update
+the plan.
 
 Stop there. Building starts when the user says so.
