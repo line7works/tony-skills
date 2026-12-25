@@ -25,6 +25,17 @@
  * feature/unfeature flip the featured pin without a file upload.
  *
  * `base` must be https, except for a local dev server on localhost/127.0.0.1.
+ *
+ * Uploads (publish, update) go straight to Vercel Blob: the CLI asks
+ * /api/admin/upload/blob for a client token (admin cookie), then PUTs the page
+ * bytes to the Blob API, the same protocol as @vercel/blob's client upload().
+ * That skips the ~4.5 MB request cap on line7-site's functions, so pages up to
+ * 10 MB publish. A server without the token route (404) still gets the legacy
+ * FormData upload to /api/admin/upload, for pages under about 4.4 MB.
+ *
+ * Tests: node --test arcade-publish.test.js (local mock server, no network).
+ * ARCADE_PUBLISH_BLOB_API_URL overrides the Blob API base for those tests
+ * only; never set it for real use.
  */
 
 const fs = require("fs");
@@ -35,7 +46,8 @@ const readline = require("readline");
 const CONFIG_PATH = path.join(os.homedir(), ".config", "line7", "arcade.json");
 const RESERVED_SLUGS = new Set(["admin", "api", "new", "edit", "index"]);
 
-// Keep in sync with line7-site: app/api/admin/upload/route.ts and
+// Keep in sync with line7-site: app/api/admin/upload/route.ts, the client
+// token's size limit in app/api/admin/upload/blob, and
 // sections/admin/Arcade.tsx. Checked here so an oversize page fails
 // instantly with a plain message instead of after a multi-MB round trip.
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
@@ -49,10 +61,39 @@ function checkSize(html, file) {
   }
 }
 
+// The legacy route (/api/admin/upload) takes the page as FormData through a
+// Vercel function, whose request body is capped at about 4.5 MB. Leave room for
+// the multipart framing: only pages under this size may take that path.
+const LEGACY_MAX_BYTES = Math.floor(4.4 * 1024 * 1024);
+
+// Direct-to-Blob upload, mirroring @vercel/blob 2.3.3's client `upload()`:
+// the token route speaks handleUpload's "blob.generate-client-token" event, and
+// the PUT goes to the Blob API with the same headers the library sends.
+const BLOB_TOKEN_ROUTE = "/api/admin/upload/blob";
+const DEFAULT_BLOB_API_URL = "https://vercel.com/api/blob";
+const BLOB_API_VERSION = "12";
+
 // The one http:// exception: a dev server on this machine, where the password
 // never leaves the loopback interface. Anchored and port-optional so it cannot
 // be widened by a lookalike host — "http://localhost.evil.com" does not match.
 const LOCAL_BASE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
+// TEST-ONLY: ARCADE_PUBLISH_BLOB_API_URL points the Blob upload at a mock
+// server (see arcade-publish.test.js). Never set it for real use. Held to the
+// same rule as `base`: https, or a loopback dev server.
+function blobApiUrl() {
+  const override = process.env.ARCADE_PUBLISH_BLOB_API_URL;
+  if (!override) return DEFAULT_BLOB_API_URL;
+  const trimmed = override.replace(/\/+$/, "");
+  if (!trimmed.startsWith("https://") && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(trimmed)) {
+    fail("ARCADE_PUBLISH_BLOB_API_URL (test-only) must be https:// or a loopback http:// URL");
+  }
+  return trimmed;
+}
+
+function mb(bytes) {
+  return (Math.ceil((bytes / 1024 / 1024) * 10) / 10).toFixed(1);
+}
 
 function slugify(input) {
   return input
@@ -162,6 +203,110 @@ async function cmdList() {
   }
 }
 
+// Store the page and return { id, url } — the shape the legacy route returns,
+// so publish and update register the seed exactly as before. Direct-to-Blob
+// first (pages up to 10 MB); the legacy FormData route only when the server
+// predates the token route and the page fits under its body cap.
+async function uploadPage(cfg, cookie, html, file) {
+  // Same id and pathname convention as line7-site's legacy route
+  // (app/api/admin/upload/route.ts + lib/blobStore.ts putUpload).
+  const id = Date.now().toString();
+  const pathname = `uploads/${id}.html`;
+
+  // @vercel/blob client.js retrieveClientToken(): POST the handleUploadUrl
+  // with content-type application/json and this exact event body.
+  const tokenRes = await send(cfg.base + BLOB_TOKEN_ROUTE, {
+    method: "POST",
+    headers: { "content-type": "application/json", Cookie: cookie },
+    body: JSON.stringify({
+      type: "blob.generate-client-token",
+      payload: { pathname, clientPayload: null, multipart: false },
+    }),
+  });
+
+  if (tokenRes.status === 404) {
+    if (html.length < LEGACY_MAX_BYTES) return legacyUpload(cfg, cookie, html, file);
+    fail(
+      `${file} is ${mb(html.length)} MB and the server at ${cfg.base} has no direct-upload route ` +
+        `(${BLOB_TOKEN_ROUTE} answered 404). Its older upload route only takes pages under about 4.4 MB. ` +
+        `Deploy the line7-site update that adds POST ${BLOB_TOKEN_ROUTE}, then retry.`
+    );
+  }
+  if (tokenRes.status === 401 || tokenRes.status === 403) {
+    fail(
+      `the server refused an upload token (${tokenRes.status}) — the admin session was not accepted; ` +
+        `check the password in ${CONFIG_PATH}`
+    );
+  }
+  const tokenBody = await tokenRes.json().catch(() => ({}));
+  if (!tokenRes.ok) {
+    fail(`getting an upload token failed (${tokenRes.status}): ${tokenBody.error || "unknown error"}`);
+  }
+  const clientToken = tokenBody.clientToken;
+  // client.js createPutExtraChecks: a client token always carries this prefix.
+  if (typeof clientToken !== "string" || !clientToken.startsWith("vercel_blob_client_")) {
+    fail("the upload token route returned no client token — refusing to upload");
+  }
+
+  const url = await blobPut(pathname, html, clientToken);
+  return { id, url };
+}
+
+// @vercel/blob chunk createPutMethod() + requestApi() + createPutHeaders(),
+// for upload() with { access: "public", contentType: "text/html" }:
+// PUT <api>/?pathname=<pathname>, raw bytes as the body, and these headers.
+// The library retries 5xx/unknown errors; this does not (see README).
+async function blobPut(pathname, html, clientToken) {
+  const [, , , storeId = ""] = clientToken.split("_");
+  const requestId = `${storeId}:${Date.now()}:${Math.random().toString(16).slice(2)}`;
+  const target = `${blobApiUrl()}/?${new URLSearchParams({ pathname }).toString()}`;
+  let res;
+  try {
+    res = await fetch(target, {
+      method: "PUT",
+      body: html,
+      headers: {
+        "x-api-blob-request-id": requestId,
+        "x-api-blob-request-attempt": "0",
+        "x-api-version": BLOB_API_VERSION,
+        authorization: `Bearer ${clientToken}`,
+        "x-vercel-blob-access": "public",
+        "x-content-type": "text/html",
+      },
+      redirect: "manual",
+    });
+  } catch (e) {
+    fail(`upload to Vercel Blob failed: ${e.message}`);
+  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = body && typeof body.error === "object" && body.error ? body.error : {};
+    const detail = [err.code, err.message].filter(Boolean).join(": ") || "unknown error";
+    fail(`upload to Vercel Blob failed (${res.status}): ${detail} — nothing was registered`);
+  }
+  // Response fields per createPutMethod: url, downloadUrl, pathname,
+  // contentType, contentDisposition, etag. The seed needs url.
+  if (typeof body.url !== "string" || !body.url) {
+    fail("Vercel Blob accepted the upload but returned no url — refusing to register a broken seed");
+  }
+  return body.url;
+}
+
+// The pre-Blob path: the whole page as FormData through line7-site's own
+// upload route. Only reached on a 404 from the token route, for a small page.
+async function legacyUpload(cfg, cookie, html, file) {
+  const form = new FormData();
+  form.append("file", new Blob([html], { type: "text/html" }), path.basename(file));
+  const upRes = await send(cfg.base + "/api/admin/upload", {
+    method: "POST",
+    headers: { Cookie: cookie },
+    body: form,
+  });
+  const upBody = await upRes.json().catch(() => ({}));
+  if (!upRes.ok) fail(`upload failed (${upRes.status}): ${upBody.error || "unknown error"}`);
+  return upBody;
+}
+
 async function cmdPublish(args) {
   const file = args._[0];
   if (!file) fail("usage: arcade-publish publish <file.html> --name \"Name\" [--slug x] [--featured]");
@@ -184,15 +329,7 @@ async function cmdPublish(args) {
 
   // No client-side duplicate pre-check: it read a list that was already stale
   // by the time the write went out. The server's 409 is authoritative.
-  const form = new FormData();
-  form.append("file", new Blob([html], { type: "text/html" }), path.basename(file));
-  const upRes = await send(cfg.base + "/api/admin/upload", {
-    method: "POST",
-    headers: { Cookie: cookie },
-    body: form,
-  });
-  const upBody = await upRes.json().catch(() => ({}));
-  if (!upRes.ok) fail(`upload failed (${upRes.status}): ${upBody.error || "unknown error"}`);
+  const upBody = await uploadPage(cfg, cookie, html, file);
   if (!upBody.id || !upBody.url) {
     fail("upload returned no id/url — refusing to register a broken seed");
   }
@@ -275,15 +412,7 @@ async function cmdUpdate(args) {
     fail(`no seed with slug "${slug}" — use publish to create it, or list to see what exists`);
   }
 
-  const form = new FormData();
-  form.append("file", new Blob([html], { type: "text/html" }), path.basename(file));
-  const upRes = await send(cfg.base + "/api/admin/upload", {
-    method: "POST",
-    headers: { Cookie: cookie },
-    body: form,
-  });
-  const upBody = await upRes.json().catch(() => ({}));
-  if (!upRes.ok) fail(`upload failed (${upRes.status}): ${upBody.error || "unknown error"}`);
+  const upBody = await uploadPage(cfg, cookie, html, file);
   if (!upBody.url) {
     fail("upload returned no url — refusing to repoint the seed at nothing");
   }
