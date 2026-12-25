@@ -14,5 +14,5 @@
 
 ## Repo-specific checks
 - (one line per recurring finding, added on the second occurrence)
-- sunrise: an edit the skill makes after Phase 2 pushed `main` (a kit-check fix, the post-link `.gitignore` re-assert) is never re-committed or re-pushed, yet the Phase 8 summary prints "pushed" · found 2026-09-04 (agent-file-flip Slice B, Phase 8) and 2026-09-05 (sunrise-live-run-fixes Slice A, Phase 3 step 2)
+- sunrise: a step that edits a file after the one push to `main`, so the edit is never committed while the report says everything is pushed · found 2026-09-04 and 2026-09-05
 - records: absolute `/Users/<user>` and per-user TMPDIR paths, and machine or session names, land in committed records under `docs/`; write them as `<checkout>` / `<scratch>` · found 2026-09-07 and 2026-09-08 (the retired readers build)
