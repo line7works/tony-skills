@@ -9,6 +9,7 @@ What real runs taught about the three build skills, with dates and where each on
 | Run | When | What it was |
 |---|---|---|
 | R1 | 2026-12-24 to 25 | RJV, a private iPhone and Android game on Supabase, built overnight with nobody to ask. One plan of eight slices (A to H), `/double-dragon` 2.0.0 on each, most of them side by side, then `/vertical` once, then four rounds of fixes and a TestFlight build |
+| R2 | 2026-12-24 to 25 | HUOMIO!, a single-file interactive web page for the arcade, watched live by the user. No plan and no `/vertical`: `/double-dragon` 1.3.1 for about fifteen pairs (art, audio, scoring, player, a site API, an arcade upload fix across two repos), up to three builders side by side, many design turns mid-run. Full log: `docs/double-dragon-field-run-2026-12-24.md` |
 
 One run is thin evidence. A finding seen in several slices says so, and those are the ones to trust.
 
@@ -43,6 +44,13 @@ One run is thin evidence. A finding seen in several slices says so, and those ar
 | D14 | **Findings lived only in the chat.** Writing the fix log meant digging every tester's report out of the session's transcript | R1, 2026-12-25 | Keep each report as a file in the scratch folder as it comes in, and say where it is | Proposed |
 | D15 | **33 GB was left behind:** ten work folders, eleven simulators, five emulators and their databases | R1, 2026-12-25 | Finish removes what the run made, by exact name, once it's merged. Look first for anything that exists only there | Proposed |
 | D16 | **Asking for proof pays.** Of the last outside review's six blockers and majors, one held at the level it was given | R1, `/vertical`, 2026-12-25 | Keep "make it happen yourself". Add to it: say which ones were only reasoned about | Proposed |
+| D17 | **The session staged review copies before reading the diff or running the suites,** on two pairs headed for a public repo. Nothing was missed, but the order was backwards | R2, arcade upload fix, 2026-12-24 | `review.py` refuses to stage until the session has a suite log for the commit | Proposed |
+| D18 | **Two side-by-side builders declared the same top-level name.** Git merged cleanly and the page did not boot. One builder then merged everything, ran every suite and found four more clashes | R2, motion and player, 2026-12-25 | After every local merge of parallel work: a boot or syntax check first, then one builder owns an integration pass. Adds to D10 | Proposed |
+| D19 | **Phone layouts were checked at full-screen sizes.** A page that never scrolls keeps the browser's toolbars, so real phone heights are much shorter (about 553 to 739). Four majors came from this | R2, portrait pass, 2026-12-25 | Tester's and builder's brief for web pages: real browser viewport sizes, not device screen sizes. Adds to D8 | Proposed |
+| D20 | **Builder-written checks passed while the page was broken:** they measured nothing when the page failed to boot, sampled after the moment had passed, or counted placeholder images as real. Reviewers caught it three times | R2, layout and motion checks | Brief line: every check asserts that the thing it measures is actually there, besides failing on the base commit | Proposed |
+| D21 | **A reversal on the user's own phone undid a review in flight:** "best in landscape" became "best in portrait" once the user tried it | R2, 2026-12-25 | For anything a person sees, get a live link onto the user's device early, before polishing | Proposed |
+| D22 | **New findings sent to a builder mid-pass worked** when the message said: finish and commit the current job, then this as its own commit, then rerun everything | R2, several times | Put that sentence in the skill's fix-message template | Proposed |
+| D23 | **A documented 10 MB limit was really about 4.5 MB.** Uploads went through a serverless function's request cap. The run shrank the page, then fixed the platform and proved it with a 5.7 MB publish | R2, arcade, 2026-12-24 | Before designing around a stated limit, prove it with one real request | Proposed |
 
 ## Vertical
 
