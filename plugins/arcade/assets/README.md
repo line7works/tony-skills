@@ -4,9 +4,49 @@ Publish HTML pages to the **Line 7 Arcade** from the terminal, without opening
 the admin UI or a browser. One Node script, no dependencies.
 
 The arcade itself is the public HTML host at `arcade.line7.works`, served by the
-`line7-site` repo. This tool drives the same `/api/admin` endpoints the Arcade
-tab in `/admin` uses: session login → multipart upload → a per-seed write on
+`line7-site` repo. This tool drives the site's `/api/admin` endpoints: session
+login → an upload straight to Vercel Blob → a per-seed write on
 `/api/admin/seeds`.
+
+## Uploads and the size limit
+
+Pages up to **10 MB** publish. The CLI refuses anything bigger before it sends
+a byte.
+
+`publish` and `update` never push the page through the site itself, because a
+Vercel function's request body is capped at about 4.5 MB (a 7.5 MB page used
+to die there with HTTP 413). Instead, with the admin session cookie:
+
+1. `POST /api/admin/upload/blob` with the event `@vercel/blob`'s client
+   `upload()` sends: `{"type":"blob.generate-client-token","payload":{"pathname":"uploads/<id>.html","clientPayload":null,"multipart":false}}`.
+   `<id>` is `Date.now()`, the same id and pathname the legacy route uses. The
+   server answers `{ "clientToken": "vercel_blob_client_..." }`.
+2. `PUT https://vercel.com/api/blob/?pathname=uploads%2F<id>.html` with the raw
+   page bytes and the headers `@vercel/blob` 2.3.3 sends: `authorization:
+   Bearer <client token>`, `x-api-version: 12`, `x-vercel-blob-access: public`,
+   `x-content-type: text/html`, `x-api-blob-request-id`,
+   `x-api-blob-request-attempt: 0`. The admin cookie never goes to Blob.
+3. The seed is registered (or `PATCH`ed, for `update`) with the returned blob
+   `url`, exactly as before.
+
+**Older servers.** If the token route answers 404, the deployment predates it.
+A page under about 4.4 MB then falls back to the legacy FormData upload to
+`/api/admin/upload`; a bigger one fails with a message naming the line7-site
+update to deploy. A 401 or 403 from the token route fails like a bad login.
+
+Unlike the library, the CLI does not retry a failed Blob PUT. Nothing is
+registered when it fails, so re-running is safe.
+
+## Tests
+
+```sh
+node --test plugins/arcade/assets/arcade-publish.test.js
+```
+
+A local mock server plays line7-site and the Blob API; nothing touches the
+network or the live arcade. The tests point the CLI at the mock with
+`ARCADE_PUBLISH_BLOB_API_URL`, a **test-only** override of the Blob API base
+URL (https or loopback only). Never set it for real use.
 
 **This writes to live production.** There is no staging arcade and no undo.
 `delete` removes a live page and its uploaded file — but never without printing

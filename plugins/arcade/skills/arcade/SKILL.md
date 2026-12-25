@@ -54,9 +54,15 @@ When you're building (not just shipping) the HTML, these constraints apply:
 
 - **One self-contained file per page.** Inline everything — CSS, JS, images
   and fonts as data URIs. There is no sibling-asset hosting.
-- **Size: 10 MB max per page**, enforced by the upload endpoint (413) — and
-  inlined photos are where the weight goes. Recompress images before
-  publishing; a page over a few MB is usually unoptimized photos.
+- **Size: 10 MB max per page.** The CLI refuses anything bigger before it
+  sends a byte, and the upload token carries the same cap. Pages upload
+  straight to Vercel Blob with a client token from the site, so they skip the
+  ~4.5 MB request limit on the site's own functions. A site deployment older
+  than the token route (`/api/admin/upload/blob` answers 404) falls back to
+  the old upload and is limited to about 4.4 MB; the CLI says so plainly and
+  names the server update needed. Inlined photos are where the weight goes:
+  recompress images before publishing; a page over a few MB is usually
+  unoptimized photos.
 - **Multi-page sets: pick slugs before you build.** Cross-page links must
   target `/arcade/<slug>` paths. The viewer forgives `href="party.html"` by
   retrying the lookup with `.html` stripped, but that only works if the page
@@ -178,4 +184,13 @@ for a local dev server.
 **Auth failure (401 / login rejected)** — the stored password is stale. The
 admin password rotates; ask Tony for the current `/admin` password and update
 the `password` field in `~/.config/line7/arcade.json`. Don't guess or retry
-with variations.
+with variations. A 401 or 403 from the upload token route means the same thing.
+
+**"no direct-upload route" (token route answered 404)** — the live line7-site
+deployment predates `/api/admin/upload/blob`. Pages under about 4.4 MB still
+publish through the old upload; bigger ones need that line7-site update
+deployed first. Tell Tony; don't try to shrink the page without asking.
+
+**"upload to Vercel Blob failed"** — the page never landed and nothing was
+registered. The message carries Blob's own error (an expired token, a content
+type or size the token refused). Re-running once is safe.
