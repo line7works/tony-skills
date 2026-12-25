@@ -1,61 +1,69 @@
 ---
 name: huh
 description: >-
-  Explains the last question, finding or status again in plain words, short enough to answer on the
-  spot, with a recommendation. Use when the user types /huh, or is lost on something you told them or
-  asked them: "what's this about", "I don't understand the question", "say that simply", "what are you
-  asking me", "where are we at and what do you need from me", or pastes back a line that confused them.
-  Not for a casual "huh, ok do it", or for explaining code or a topic they're asking about fresh.
-argument-hint: "[the part that lost you]"
+  Answers everything in the user's message in very simple words, so it's easy to understand: their
+  questions, their worries, and anything you said that lost them. Use whenever /huh appears anywhere in a
+  message: at the start, in the middle, at the end, or as one item in a numbered list. Also use when they
+  say they're lost: "what's this about", "I don't understand", "say that simply", "where are we at", or
+  they paste back a line that confused them. Not for a casual "huh, ok do it".
+argument-hint: "[anything you're lost on]"
 ---
 
 # Huh
 
-The user is lost on something you wrote. Say it again so they can answer without having to ask
-anything else. The first version most likely lost them by leaning on things only you had in view: labels
-from the work, steps they never saw, detail that didn't matter to the choice.
+The user wants to understand something without working at it. Answer everything in their message, very
+simply.
 
-## What to explain
+## Answer the whole message
 
-What they pasted or pointed at. Otherwise, the latest thing waiting on them, or the last thing you told
-them. If they typed a question of their own, answer that one first; it's the part they're stuck on. If
-they ask where things stand, say what's done, what isn't, and what you need from them.
+Go back to the message itself and read all of it, before and after `/huh`. The arguments handed to this
+skill are often only one piece of it. Every question, worry and half-finished thought gets an answer, even
+one that isn't phrased as a question.
 
-If you aren't sure of a fact the explanation rests on, look it up. Reading is fine. Change nothing.
+- `/huh` by itself, or as one item in a list, points at something you said: the item with that number, or
+  the last thing you told them or asked them.
+- Keep their order and their numbers. `/huh` doesn't make its item the main one; the rest gets the same
+  simple treatment.
+- If they settled something ("4. no"), say in a few words that you have it. An instruction about one item
+  still stands while you explain another, unless it depends on the part they're lost on.
+- If they ask where things stand, say what's done, what isn't, and what you need from them, nearest
+  deadline first.
 
-## How to say it
+Before you send the reply, go through their message once more and check that nothing in it went unanswered.
 
-- **Open with the point,** in a sentence or two.
-- **Write for someone who just walked in.** Say which project this is and what the thing does for them.
-  Swap every label that came out of the work (row numbers, slice letters, branch names, nicknames for
-  tools) for what it stands for. If they need one to reply with, say what it is right there.
-- **Come in shorter than what confused them.** About 150 words covers one decision. Background earns its
-  place only if their answer could change without it.
-- **One comparison to something they know** can carry an abstract idea. Make it once and move on. A
-  metaphor that runs through the whole reply is a second thing to decode.
+## Make it simple
 
-## When there's a decision
+- **Answer first.** Each item opens with its answer. Most need one to three sentences in all.
+- **Say what it is, why it came up, and what it changes for them.** Skip the why and that's their next
+  question. Leave out how it works inside unless their answer depends on it.
+- **Use everyday words.** Swap every label that came out of the work (row numbers, slice letters, branch
+  names, nicknames for tools) for what it stands for. If they couldn't tell which project something belongs
+  to, or whether it's in use yet, say so.
+- **Keep it true.** A simple answer that overstates sends them the wrong way. If only deletes need their OK,
+  don't write "every change needs your OK".
+- **Make one comparison at most,** and only for an idea that's hard to picture. A metaphor that runs through
+  the whole reply is a second thing to decode.
+
+If you aren't sure of a fact, look it up first.
+
+## When they have to choose
+
+Explain first, in two to four sentences. Then, only if there's a real choice, lay it out like this. The
+explanation and the choice together should stay under 150 words.
 
 ```
-<The point, or the answer to what they asked.>
-
 **You're deciding:** <one sentence>
-- **<Option>:** <what happens if they pick it, and what it costs>
-- **<Option>:** <the same>
+- **<What you'd do>:** <what happens, and what it costs>
+- **<What you'd do instead>:** <the same>
 
 **My pick:** <option>, because <reason>.
 ```
 
-Name each option by what it does, not "Yes" and "No", so a short reply can't be taken two ways. Offer only
-the options that were really there. If explaining it changed your recommendation, say so.
-
-With several decisions, say how many up front, number them, and put the one that matters most first. Hold
-back any that can wait and say you did, but anything with a deadline coming goes in the list, with its date.
-End with a reply that would settle them all, like "go with your picks".
-
-With nothing to decide, say that in one line and leave the options out.
+Name each option by what it does, not "Yes" and "No", so a short reply can't be taken two ways. If
+explaining it changed your recommendation, say so. With more than one choice, end with your picks on one
+line, so "go with your picks" settles them all.
 
 ## Then wait
 
-Explaining isn't a go, even for your own pick. When they answer, take it back to the original question and
-carry on from there.
+Explaining something isn't a go on it, even for your own pick. When they answer, take it back to the original
+question and carry on from there.

@@ -42,8 +42,8 @@ implementations you adapt rather than run unmodified.
 
 **Helper:**
 
-- `huh`: `/huh` explains the last question, finding or status again in plain words,
-  short enough to answer on the spot, with a recommendation.
+- `huh`: `/huh` answers everything in your message in very simple words, wherever you
+  type it, with a recommendation when there's a choice to make.
 
 **Project lifecycle:**
 
