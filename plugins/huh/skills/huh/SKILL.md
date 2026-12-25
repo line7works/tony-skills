@@ -1,56 +1,69 @@
 ---
 name: huh
-description: Re-explain the pending question, finding, or decision in plain language as a simple list, ending with a recommendation. Use when the user invokes /huh, says "explain what you're asking", "I don't understand the question", "say that simply", or pastes back a confusing finding they need to weigh in on. A bare "huh" as a casual reaction ("huh, ok do it") is not a trigger; only confusion about a pending question is.
+description: >-
+  Answers everything in the user's message in very simple words, so it's easy to understand: their
+  questions, their worries, and anything you said that lost them. Use whenever /huh appears anywhere in a
+  message: at the start, in the middle, at the end, or as one item in a numbered list. Also use when they
+  say they're lost: "what's this about", "I don't understand", "say that simply", "where are we at", or
+  they paste back a line that confused them. Not for a casual "huh, ok do it".
+argument-hint: "[anything you're lost on]"
 ---
 
-# huh — re-explain what I just asked you
+# Huh
 
-Sole job: take the thing Tony didn't understand and restate it so he can
-decide. Never add new analysis, change the question, or start the work —
-the turn ends waiting for his answer.
+The user wants to understand something without working at it. Answer everything in their message, very
+simply.
 
-## Target
+## Answer the whole message
 
-1. Text pasted or quoted with the invocation → explain that.
-2. Otherwise → the most recent question, finding, or decision point put
-   to Tony in this conversation.
-3. Nothing pending and nothing pasted → say so in one line and stop.
+Go back to the message itself and read all of it, before and after `/huh`. The arguments handed to this
+skill are often only one piece of it. Every question, worry and half-finished thought gets an answer, even
+one that isn't phrased as a question.
 
-## Output — always this exact shape
+- `/huh` by itself, or as one item in a list, points at something you said: the item with that number, or
+  the last thing you told them or asked them.
+- Keep their order and their numbers. `/huh` doesn't make its item the main one; the rest gets the same
+  simple treatment.
+- If they settled something ("4. no"), say in a few words that you have it. An instruction about one item
+  still stands while you explain another, unless it depends on the part they're lost on.
+- If they ask where things stand, say what's done, what isn't, and what you need from them, nearest
+  deadline first.
 
-One block per decision. A target holding several independent decisions
-gets the full block repeated for each, numbered (*Question 1 — ...*),
-with a single opening sentence naming how many decisions there are.
+Before you send the reply, go through their message once more and check that nothing in it went unanswered.
 
-**What I'm asking:** one sentence, plain words. When the target is a
-finding rather than a question, the header is **What this means:**
-instead — one sentence on what the finding means for him.
+## Make it simple
 
-**Your options:**
-- **Option name** — what choosing it means in practice, one or two plain
-  sentences. What it costs or risks, if anything.
-- (repeat per option; a yes/no question gets a Yes bullet and a No bullet)
+- **Answer first.** Each item opens with its answer. Most need one to three sentences in all.
+- **Say what it is, why it came up, and what it changes for them.** Skip the why and that's their next
+  question. Leave out how it works inside unless their answer depends on it.
+- **Use everyday words.** Swap every label that came out of the work (row numbers, slice letters, branch
+  names, nicknames for tools) for what it stands for. If they couldn't tell which project something belongs
+  to, or whether it's in use yet, say so.
+- **Keep it true.** A simple answer that overstates sends them the wrong way. If only deletes need their OK,
+  don't write "every change needs your OK".
+- **Make one comparison at most,** and only for an idea that's hard to picture. A metaphor that runs through
+  the whole reply is a second thing to decode.
 
-**My pick:** which option and why, in one or two sentences, so "do that"
-is a complete answer.
+If you aren't sure of a fact, look it up first.
 
-A purely informational target with nothing to decide gets no options and
-no pick: **What this means** plus one line saying no decision is needed.
-Never invent options to fill the shape.
+## When they have to choose
 
-## Language rules
+Explain first, in two to four sentences. Then, only if there's a real choice, lay it out like this. The
+explanation and the choice together should stay under 150 words.
 
-- No jargon, no codenames, no abbreviations from earlier in the thread.
-  Any term that must appear (a file, a flag, an acronym) gets a plain
-  gloss in the same breath.
-- Short sentences. One idea per bullet. No hedging chains.
-- If the concept is abstract, map it to construction terms (foundations,
-  framing, rough-in vs finish, inspections) — Tony's default mental model.
-- Do not restate the original confusing text; replace it.
+```
+**You're deciding:** <one sentence>
+- **<What you'd do>:** <what happens, and what it costs>
+- **<What you'd do instead>:** <the same>
 
-## After answering
+**My pick:** <option>, because <reason>.
+```
 
-Stop. Do not proceed with any option, even the recommended one, until
-Tony picks. His reply ("do that", an option name, or something else)
-resolves the ORIGINAL question — carry it back to that context and
-continue the work there.
+Name each option by what it does, not "Yes" and "No", so a short reply can't be taken two ways. If
+explaining it changed your recommendation, say so. With more than one choice, end with your picks on one
+line, so "go with your picks" settles them all.
+
+## Then wait
+
+Explaining something isn't a go on it, even for your own pick. When they answer, take it back to the original
+question and carry on from there.

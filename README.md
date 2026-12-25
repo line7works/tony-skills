@@ -42,7 +42,8 @@ implementations you adapt rather than run unmodified.
 
 **Helper:**
 
-- `huh` — re-explain the pending question in plain language, ending with a recommendation
+- `huh`: `/huh` answers everything in your message in very simple words, wherever you
+  type it, with a recommendation when there's a choice to make.
 
 **Project lifecycle:**
 
