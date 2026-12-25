@@ -10,6 +10,7 @@ What real runs taught about the three build skills, with dates and where each on
 |---|---|---|
 | R1 | 2026-12-24 to 25 | RJV, a private iPhone and Android game on Supabase, built overnight with nobody to ask. One plan of eight slices (A to H), `/double-dragon` 2.0.0 on each, most of them side by side, then `/vertical` once, then four rounds of fixes and a TestFlight build |
 | R2 | 2026-12-24 to 25 | HUOMIO!, a single-file interactive web page for the arcade, watched live by the user. No plan and no `/vertical`: `/double-dragon` 1.3.1 for about fifteen pairs (art, audio, scoring, player, a site API, an arcade upload fix across two repos), up to three builders side by side, many design turns mid-run. Full log: `docs/double-dragon-field-run-2026-12-24.md` |
+| R3 | 2026-12-24 to 25 | A golf league's public website: six pages drawn in code, no database, run by an owner who isn't a programmer. `/blueprint` 2.0.0, then `/double-dragon` 2.0.0 on two of its four slices, one of them as four pieces side by side. No `/vertical` yet. Full log: `docs/league-site-run-2026-12-24.md` |
 
 One run is thin evidence. A finding seen in several slices says so, and those are the ones to trust.
 
@@ -51,6 +52,14 @@ One run is thin evidence. A finding seen in several slices says so, and those ar
 | D21 | **A reversal on the user's own phone undid a review in flight:** "best in landscape" became "best in portrait" once the user tried it | R2, 2026-12-25 | For anything a person sees, get a live link onto the user's device early, before polishing | Proposed |
 | D22 | **New findings sent to a builder mid-pass worked** when the message said: finish and commit the current job, then this as its own commit, then rerun everything | R2, several times | Put that sentence in the skill's fix-message template | Proposed |
 | D23 | **A documented 10 MB limit was really about 4.5 MB.** Uploads went through a serverless function's request cap. The run shrank the page, then fixed the platform and proved it with a 5.7 MB publish | R2, arcade, 2026-12-24 | Before designing around a stated limit, prove it with one real request | Proposed |
+| D24 | **A false number passed the numbers check and went live.** The figures were recounted, but one sentence only screen readers get said "half" about 60% | R3, slice A, caught in slice B, 2026-12-25 | Tester's file: check the words that stand for numbers ("half", "most"), and the text only a screen reader gets | Proposed |
+| D25 | **A brief gave a builder a wrong fact.** It listed 28 names as safe to print, and 15 broke the plan's own rule. The session caught it before it went live | R3, slice A, the style brief, 2026-12-25 | The skill: a list or fact the session adds to a brief is checked against the plan's rules first, because the builder will take it as true | Proposed |
+| D26 | **A test script printed the terminal's environment,** secrets included, into a local log | R3, slice B, tester, 2026-12-25 | Builder's, tester's and inspector's files: never print the environment, ask for one variable by name, and start test servers with a trimmed one | Proposed |
+| D27 | **The copy made for the user's phone was blank on the real host** after passing every local check. Later it looked right in a screenshot with its scripts dead | R3, after slice B, 2026-12-25 | Finish: open what the user is handed where they'll open it, and press something, before sending the link | Proposed |
+| D28 | **The plan's status was untrue as soon as the slice merged,** so each slice took an extra commit to correct one line | R3, slices A and B, 2026-12-25 | The status says built and checked, with the date. Leave the PR and the merge to git | Proposed |
+| D29 | **Useful check scripts lived in a scratch folder** and were passed from agent to agent: contrast, overlaps, links, a table against its data. The next session starts without them | R3, slices A and B | Finish: when a second agent needed a check, offer to put it in the repo. It's then free for every later slice | Proposed |
+| D30 | **`review.py` leaves the masked copy behind after a review that worked.** It prints where the copy is, but no step says to delete it | R3, both slices, 2026-12-25 | Finish: save the review with the other reports, then delete the copy by its exact name. Adds to D15 | Proposed |
+| D31 | **"What must be true" lines that cover every case found the faults.** "Every page agrees on every day of the year" and "whatever sensible value the owner types" led straight to five of the six majors. The tester had tried eleven dates and passed them, and the reviewer found the case that broke | R3, slices A and B, 2026-12-25 | The skill: write the asks as rules for every case, and count the person who runs the thing as one of its users. Keep both checkers, as D7 says | Proposed |
 
 ## Vertical
 
@@ -78,6 +87,10 @@ One run is thin evidence. A finding seen in several slices says so, and those ar
 | B8 | **What the user had approved was spread over the plan, the design file and dated decisions,** and the session broke one of those rules (D4) | R1, slice D, 2026-12-25 | Decided lists the approved rules a builder or a fix could break by accident, or points at the exact lines | Proposed |
 | B9 | **Small screens came back in slice after slice** (D8) | R1, slices C, D, E and H | When something has a screen, the sizes to check go in every slice's Done when, not only in a last one | Proposed |
 | B10 | **A list of facts a builder would trip on saved time.** The ground rules covered tools that hang, sign-ins that look broken and settings that differ on this machine | R1, 2026-12-24 | Keep it. A short health check before an unwatched run starts, while the user is still there | Proposed |
+| B11 | **Two front pages were thrown away** because the plan built on an early mockup's look, and nobody had chosen it. Two of the first three style ideas were looks the owner already had in other projects | R3, slice A, 2026-12-25 | When people will see it and the look isn't decided, the plan's first piece of work is a choice of looks: check what the user already owns, describe each idea in a line, then build the ones they like to open on their own device | Proposed |
+| B12 | **The run's only blocker was a rule written on slice A alone:** a stranger can say what this is. All five pages in slice B failed it | R3, slice B, 2026-12-25 | A line that's true of the whole product goes in every slice's Done when, or in a short list every slice answers to. Same idea as B9 | Proposed |
+| B13 | **Unknown facts didn't hold anything up.** Made-up dates and prices were marked as made up in one file, the code could list what was left, and only the launch slice waited for the real ones | R3, 2026-12-24 | Keep it: a missing fact gets a marked stand-in, and Open says which slice it blocks | Proposed |
+| B14 | **Questions with a recommendation each were answered from a phone** in a few words, seven in one go | R3, the plan, 2026-12-24 | Keep it as it is | Proposed |
 
 ## Checked, and not a finding
 
@@ -85,4 +98,4 @@ One run is thin evidence. A finding seen in several slices says so, and those ar
 
 ## Where to start
 
-D1, D2 and D3 for the skill people run most, then D11 because it's a small fix with a test, then V2 and V3. B2 and B3 pay off at the next plan.
+D1, D2 and D3 for the skill people run most, then D11 because it's a small fix with a test, then V2 and V3. B2 and B3 pay off at the next plan. From R3, D26 comes first because it's about secrets and costs one line in three files, then B11 and B12.
