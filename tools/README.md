@@ -39,6 +39,9 @@ README should say plainly that it is a spec and where the real code lives.
   `Obsidian Vault` MCP server on claude.ai web. Spec only; the Worker source is not here
   and may not exist on disk anywhere.
 
+- `double-dragon-1.3.2-OB-1/` — a saved copy of Double Dragon 1.3.2 as OpenBot last ran it,
+  kept beside the rebuilt 2.0.0 in `plugins/double-dragon/`. Nothing installs it.
+
 _(copy-on-select was sunset 2026-07-21 — archived at
 `~/Developer/_archive/copy-on-select/`; still in this repo's git history.)_
 

@@ -1,0 +1,28 @@
+{
+  "description": "Play the Double DRAGON! announcer clip when the double-dragon skill is summoned",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}\"/hooks/summon-sound.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}\"/hooks/summon-sound.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
