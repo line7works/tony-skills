@@ -91,6 +91,9 @@ Code:
   exposing an Obsidian vault over MCP (spec only; the source lives elsewhere).
 - **`arcade-publish/`** — the findings ledger from the arcade CLI's build; the
   CLI itself ships inside `plugins/arcade/assets/`.
+- **`double-dragon-1.3.2-OB-1/`** — a saved copy of Double Dragon 1.3.2 as OpenBot
+  last ran it, before the 2.0.0 rebuild. The current one is in
+  `plugins/double-dragon/`.
 
 ## Layout
 
