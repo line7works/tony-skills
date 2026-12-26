@@ -38,6 +38,10 @@ claude --plugin-dir tools/double-dragon-1.3.2-OB-1/plugin
 It needs the `antigravity` MCP server (`tools/antigravity-mcp/`) for the reviewer. It has the same name as the current skill, so
 check the version in its first line: it should say `Double Dragon 1.3.2`.
 
+## What to fix next
+
+`OB-DRAGON-FIX-LOG.md` lists what went wrong in OpenBot's runs, what to fix in OB-2, and the numbers to compare with 2.0.0.
+
 ## Keeping it
 
 Leave `plugin/` as it is, including the `1.3.2` in its `plugin.json`. A changed copy is a new version: save it beside this one
