@@ -149,5 +149,5 @@ so the real number could be higher. In 3 runs the records were cut and can't sho
 that reached the end, faults only the session caught, fix laps, and time. 2.0.0's own findings are in
 `docs/build-skills-findings.md`, but those came from different and mostly bigger jobs, so don't compare the two lists directly.
 
-**Before comparing:** the logging agent only knows how 1.3.x calls its reviewer. It needs an update to read 2.0.0 runs, or it will
-report that no reviewer was used.
+**Before comparing:** make sure the logging agent can read 2.0.0 runs. The two versions call the reviewer differently, so an agent
+that only knows 1.3.x reports that no reviewer was used.
